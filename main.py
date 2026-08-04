@@ -61,6 +61,41 @@ GEMINI_FALLBACK_MODELS = [m.strip() for m in os.getenv(
     "GEMINI_FALLBACK_MODELS", "gemini-3.5-flash-lite"
 ).split(",") if m.strip()]
 GEMINI_URL_TMPL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+# Tańszy model dla zadań, które są klasyfikacją/przepisywaniem, nie rozumowaniem
+# (ranking kandydatów, fan-out, tłumaczenie na język klienta). Patrz GEMINI_TASK_MODELS.
+GEMINI_CHEAP_MODEL = os.getenv("GEMINI_CHEAP_MODEL", "gemini-3.5-flash-lite")
+# Domyślny poziom myślenia. gemini-3.6-flash bez tego myśli na poziomie "medium",
+# a tokeny myślenia lecą z tego samego maxOutputTokens co widoczny tekst — czyli
+# długie odpowiedzi JSON rywalizują o budżet z myśleniem. Per-zadanie w GEMINI_TASK_MODELS.
+GEMINI_THINKING_DEFAULT = os.getenv("GEMINI_THINKING_DEFAULT", "low")
+# Routing per zadanie: (model, thinking_level). None = GEMINI_MODEL (główny).
+# Zasada: myślenie tam, gdzie trzeba szukać dowodów i priorytetyzować; tani model tam,
+# gdzie zadanie to klasyfikacja albo przepisanie gotowej treści.
+GEMINI_TASK_MODELS: dict[str, tuple[str | None, str]] = {
+    "analyze_page":        (None, "low"),        # szukanie dowodow per czynnik + cytaty
+    "synthesize_findings": (None, "low"),        # priorytetyzacja w poprzek 5 stron
+    "brand_gaps":          (None, "minimal"),    # meta-analiza 3 gotowych odpowiedzi
+    "strategic_overview":  (None, "minimal"),    # pisanie, wnioski sa juz w synthesis
+    "fan_out":             (GEMINI_CHEAP_MODEL, "minimal"),
+    "client_mode":         (GEMINI_CHEAP_MODEL, "minimal"),
+    "verify_picks":        (GEMINI_CHEAP_MODEL, "minimal"),
+    "page_candidates":     (GEMINI_CHEAP_MODEL, "minimal"),
+    # UWAGA: brand_perception NIE jest tu routowany celowo — tam model jest PRZEDMIOTEM
+    # pomiaru ("jak Cie widza LLM-y"), nie narzedziem. Zmiana modelu zmienia wynik i psuje
+    # porownywalnosc z zapisanymi raportami.
+}
+# Pamiec pierwszego modelu, ktory realnie odpowiedzial 200 (per zadany model).
+_GEMINI_WORKING_MODEL: dict[str, str] = {}
+
+
+class GeminiTruncatedError(RuntimeError):
+    """Odpowiedź Gemini pusta albo obcięta na maxOutputTokens (patrz _gemini_extract_text)."""
+
+
+# Limit odpowiedzi w sekcji "jak Cię widzą LLM-y". Prompt prosi o 3–5 zdań (~180–320
+# tokenów), więc dawne 400 nie zostawiało NIC na myślenie modelu — a pusta odpowiedź
+# była podpisywana jako "available: True".
+BRAND_ANSWER_MAX_TOKENS = int(os.getenv("BRAND_ANSWER_MAX_TOKENS", "900"))
 FIRECRAWL_SCRAPE = "https://api.firecrawl.dev/v1/scrape"
 FIRECRAWL_MAP = "https://api.firecrawl.dev/v1/map"
 PAGESPEED_KEY = os.getenv("PAGESPEED_KEY", "")
@@ -108,6 +143,7 @@ SITEMAP_PATHS = [
 ]
 SITEMAP_MAX_DEPTH = 2  # limit rekurencji przy zagnieżdżonych sitemap index
 SITEMAP_DISCOVERY_CAP = 2000  # limit łączny URL-i zbieranych podczas rozwijania sitemap index
+SITEMAP_PROBE_WORKERS = 8  # ile kandydatow na sitemape sprawdzamy naraz (patrz _fetch_sitemap_entries_with_source)
 _DISCOVERY_UA = "Mozilla/5.0 (compatible; KopernikAudit/1.0; +https://strategiczni.pl)"
 _DISCOVERY_TIMEOUT = 8
 _MULTI_PART_TLDS = {
@@ -3171,21 +3207,44 @@ def _fetch_and_parse_sitemap_url(sm_url: str) -> list[dict]:
 
 def _fetch_sitemap_entries_with_source(base_url: str) -> tuple[list[dict], str, list[str]]:
     """Próbuje robots.txt → listę popularnych ścieżek, na obu wariantach www./non-www.
-    Przerywa na pierwszym sukcesie z >=1 URL-em. Zwraca (entries, source, methods_tried)."""
+    Zwraca (entries, source, methods_tried).
+
+    Kandydaci są sprawdzani RÓWNOLEGLE, ale wynik wybieramy wg pierwotnej kolejności
+    preferencji (robots.txt przed listą ścieżek, non-www przed www), więc wybór jest
+    identyczny jak przy pętli sekwencyjnej. Sekwencyjnie było to do 26 GET-ów × 8 s
+    timeout = ~200 s na hoście, który nie odpowiada — a to zwykły, bezstanowy GET.
+    """
     methods_tried: list[str] = []
+    candidates: list[tuple[str, str]] = []  # (url_sitemapy, etykieta_source)
     for bu in _base_url_variants(base_url):
         robots_sitemaps = _sitemaps_from_robots(bu)
         methods_tried.append(f"robots.txt@{urlparse(bu).netloc} ({len(robots_sitemaps)} sitemap directive(s))")
         for sm_url in robots_sitemaps:
-            entries = _fetch_and_parse_sitemap_url(sm_url)
-            if entries:
-                return entries, f"robots:{sm_url}", methods_tried
+            candidates.append((sm_url, f"robots:{sm_url}"))
         for path in SITEMAP_PATHS:
             candidate = urljoin(bu, path)
             methods_tried.append(candidate)
-            entries = _fetch_and_parse_sitemap_url(candidate)
-            if entries:
-                return entries, candidate, methods_tried
+            candidates.append((candidate, candidate))
+
+    # Deduplikacja z zachowaniem kolejności preferencji.
+    seen_c: set[str] = set()
+    ordered = [c for c in candidates if not (c[0] in seen_c or seen_c.add(c[0]))]
+    if not ordered:
+        return [], "none", methods_tried
+
+    results: dict[str, list[dict]] = {}
+    with ThreadPoolExecutor(max_workers=min(len(ordered), SITEMAP_PROBE_WORKERS)) as ex:
+        futs = {ex.submit(_fetch_and_parse_sitemap_url, sm): sm for sm, _ in ordered}
+        for fut in as_completed(futs):
+            try:
+                results[futs[fut]] = fut.result()
+            except Exception:  # noqa: BLE001 — pojedynczy kandydat nie może wywalić discovery
+                results[futs[fut]] = []
+
+    for sm_url, source in ordered:
+        entries = results.get(sm_url) or []
+        if entries:
+            return entries, source, methods_tried
     return [], "none", methods_tried
 
 
@@ -3384,7 +3443,7 @@ Zwróć TYLKO JSON (bez markdown, bez komentarzy poza JSON):
 Dokładnie {MAX_AUDIT_PAGES - 1} pozycji. Każda z innego segmentu witryny."""
 
     try:
-        text = _gemini_call(prompt, temperature=0.2, max_tokens=1536)
+        text = _gemini_task_call("page_candidates", prompt, temperature=0.2, max_tokens=1536)
         parsed = _extract_json(text)
         cand_set = set(candidates)
         picked: list[dict] = []
@@ -3512,7 +3571,7 @@ Zwróć TYLKO JSON (bez markdown, bez komentarzy):
 }}"""
 
     try:
-        parsed = _extract_json(_gemini_call(prompt, temperature=0.2, max_tokens=2048))
+        parsed = _extract_json(_gemini_task_call("page_candidates", prompt, temperature=0.2, max_tokens=2048))
     except Exception:
         return _heuristic_propose_candidates(candidates, base_url, per_type)
 
@@ -3668,7 +3727,7 @@ Zwróć TYLKO JSON (bez markdown): {{"selected": [{{"url": "https://...", "page_
 Dokładnie {want} pozycji, bez duplikatów, tylko URL-e z listy kandydatów."""
 
     try:
-        text = _gemini_call(prompt, temperature=0.1, max_tokens=1200)
+        text = _gemini_task_call("verify_picks", prompt, temperature=0.1, max_tokens=1200)
         parsed = _extract_json(text)
     except Exception as e:
         logger.info("llm_verify_picks: Gemini call/parse nieudany (%s) — fallback na heurystykę", e)
@@ -3750,8 +3809,20 @@ def _validate_picks(picks: list[dict], ranked_candidates: list[dict], base_url: 
     used = {p["url"] for p in picks}
     pool = [c for c in ranked_candidates if c["url"] not in used]
     out: list[dict] = []
+    # Sprawdź wszystkie picki naraz — to niezależne HEAD/GET-y, a sekwencyjnie każdy
+    # mógł kosztować do 3 × 6 s timeoutu. Zamienniki walidujemy już pojedynczo (rzadkie).
+    precheck: dict[str, bool] = {}
+    if len(picks) > 1:
+        with ThreadPoolExecutor(max_workers=len(picks)) as ex:
+            futs = {ex.submit(_quick_url_ok, p["url"], base_url): p["url"] for p in picks}
+            for fut in as_completed(futs):
+                try:
+                    precheck[futs[fut]] = bool(fut.result())
+                except Exception:  # noqa: BLE001
+                    precheck[futs[fut]] = False
     for p in picks:
-        if _quick_url_ok(p["url"], base_url):
+        ok = precheck[p["url"]] if p["url"] in precheck else _quick_url_ok(p["url"], base_url)
+        if ok:
             validated[p["url"]] = True
             out.append(p)
             continue
@@ -4367,44 +4438,167 @@ def _gemini_error_detail(r) -> str:
     return detail or "brak szczegółów w odpowiedzi"
 
 
-def _gemini_post(payload: dict, timeout: int = 90) -> tuple[dict, str]:
+def _gemini_models_for(model: str | None) -> list[str]:
+    """Lista modeli do wypróbowania: żądany (lub domyślny) + zapasowe.
+
+    `_GEMINI_WORKING_MODEL` pamięta pierwszy model, który realnie odpowiedział 200 —
+    bez tego przy niedostępnym GEMINI_MODEL KAŻDE z ~13 wywołań w audycie płaci
+    zmarnowany round trip na 403 przed przejściem na fallback.
+    """
+    wanted = model or GEMINI_MODEL
+    chain = [wanted, *GEMINI_FALLBACK_MODELS]
+    if _GEMINI_WORKING_MODEL.get(wanted):
+        # Wiemy, że `wanted` już raz odmówił — zacznij od tego, co zadziałało.
+        chain = [_GEMINI_WORKING_MODEL[wanted], *chain]
+    return list(dict.fromkeys(m for m in chain if m))
+
+
+def _gemini_post(
+    payload: dict,
+    timeout: int = 90,
+    model: str | None = None,
+    label: str = "gemini",
+) -> tuple[dict, str]:
     """Wywołanie Gemini z fallbackiem modeli. Zwraca (json_odpowiedzi, użyty_model).
 
     403 (PERMISSION_DENIED — klucz/projekt bez dostępu do modelu) i 404 (model nie
     istnieje) są deterministyczne dla danego modelu, więc od razu próbujemy kolejny
-    z GEMINI_FALLBACK_MODELS zamiast wywalać cały audyt. Pozostałe błędy propagują
-    się jak dotąd, ale z treścią błędu od Google w komunikacie.
+    z GEMINI_FALLBACK_MODELS zamiast wywalać cały audyt.
+
+    `thinkingConfig` jest wysyłany opcjonalnie — endpoint `generateContent` może go
+    odrzucić 400 INVALID_ARGUMENT (inna nazwa pola w danej wersji API). Wtedy
+    zdejmujemy go i ponawiamy raz bez niego, zamiast wywalać audyt na parametrze
+    optymalizacyjnym.
     """
-    models = list(dict.fromkeys([GEMINI_MODEL, *GEMINI_FALLBACK_MODELS]))
+    models = _gemini_models_for(model)
+    wanted = model or GEMINI_MODEL
     last_err: Exception | None = None
     for mdl in models:
-        r = requests.post(
-            GEMINI_URL_TMPL.format(model=mdl),
-            params={"key": GEMINI_KEY},
-            headers={"Content-Type": "application/json"},
-            json=payload,
-            timeout=timeout,
-        )
-        if r.status_code == 200:
-            return r.json(), mdl
-        detail = _gemini_error_detail(r)
-        if r.status_code in (403, 404):
-            last_err = RuntimeError(f"Gemini {r.status_code} (model {mdl}): {detail}")
-            logger.warning(
-                "Gemini: model %s niedostepny (%s: %s) — probuje kolejny z GEMINI_FALLBACK_MODELS",
-                mdl, r.status_code, detail,
+        body = payload
+        for attempt in ("with_thinking", "without_thinking"):
+            r = requests.post(
+                GEMINI_URL_TMPL.format(model=mdl),
+                params={"key": GEMINI_KEY},
+                headers={"Content-Type": "application/json"},
+                json=body,
+                timeout=timeout,
             )
-            continue
-        raise RuntimeError(f"Gemini {r.status_code} (model {mdl}): {detail}")
+            if r.status_code == 200:
+                if mdl != wanted:
+                    _GEMINI_WORKING_MODEL[wanted] = mdl
+                return r.json(), mdl
+            detail = _gemini_error_detail(r)
+            thinking_rejected = (
+                attempt == "with_thinking"
+                and r.status_code == 400
+                and "thinking" in detail.lower()
+                and "thinkingConfig" in (body.get("generationConfig") or {})
+            )
+            if thinking_rejected:
+                logger.warning(
+                    "Gemini[%s]: endpoint odrzucil thinkingConfig (%s) — ponawiam bez niego",
+                    label, detail,
+                )
+                body = dict(body)
+                gc = dict(body["generationConfig"])
+                gc.pop("thinkingConfig", None)
+                body["generationConfig"] = gc
+                continue
+            if r.status_code in (403, 404):
+                last_err = RuntimeError(f"Gemini {r.status_code} (model {mdl}): {detail}")
+                logger.warning(
+                    "Gemini[%s]: model %s niedostepny (%s: %s) — probuje kolejny z GEMINI_FALLBACK_MODELS",
+                    label, mdl, r.status_code, detail,
+                )
+                break
+            raise RuntimeError(f"Gemini {r.status_code} (model {mdl}): {detail}")
     raise last_err or RuntimeError("Gemini: brak dostępnego modelu.")
 
 
-def _gemini_call(prompt: str, temperature: float = 0.1, max_tokens: int = 4096) -> str:
-    data, _ = _gemini_post({
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
-    })
-    return data["candidates"][0]["content"]["parts"][0]["text"]
+def _gemini_extract_text(data: dict, mdl: str, label: str, max_tokens: int) -> str:
+    """Wyciąga tekst z odpowiedzi Gemini i GŁOŚNO wykrywa obcięcie.
+
+    Truncated odpowiedź to HTTP 200 — bez sprawdzenia `finishReason` jest
+    nieodróżnialna od pełnej. Dwa tryby awarii, oba wcześniej ciche:
+
+    1. `finishReason == "MAX_TOKENS"` z częściowym tekstem → urwany JSON, który
+       `_extract_json` odrzucał w całości (tracąc poprawnie ocenione czynniki).
+    2. Model myślący zużył cały `maxOutputTokens` na myślenie i zwrócił kandydata
+       BEZ `content.parts` → dawniej `KeyError: 'parts'` łapany jako "analiza
+       nieudana", nieodróżnialny od słabej strony.
+
+    Zawsze logujemy zużycie tokenów (`usageMetadata`), żeby dało się zobaczyć, ile
+    budżetu zjada myślenie i czy ceilingi są za ciasne.
+    """
+    usage = data.get("usageMetadata") or {}
+    prompt_tok = usage.get("promptTokenCount")
+    out_tok = usage.get("candidatesTokenCount")
+    think_tok = usage.get("thoughtsTokenCount")
+    candidates = data.get("candidates") or []
+    candidate = candidates[0] if candidates else {}
+    finish = candidate.get("finishReason") or ""
+    parts = ((candidate.get("content") or {}).get("parts")) or []
+    text = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
+
+    logger.info(
+        "Gemini[%s] model=%s finish=%s in=%s out=%s thoughts=%s limit=%s chars=%s",
+        label, mdl, finish or "?", prompt_tok, out_tok, think_tok, max_tokens, len(text),
+    )
+
+    if not text:
+        raise GeminiTruncatedError(
+            f"Gemini[{label}] model={mdl}: pusta odpowiedz (finishReason={finish or '?'}, "
+            f"thoughts={think_tok}, limit maxOutputTokens={max_tokens}). "
+            "Najpewniej caly budzet wyjscia zjadlo myslenie — podnies max_tokens albo obniz thinking_level."
+        )
+    if finish == "MAX_TOKENS":
+        logger.warning(
+            "Gemini[%s] model=%s: odpowiedz OBCIETA na limicie %s tokenow (thoughts=%s) — "
+            "wynik moze byc niekompletny",
+            label, mdl, max_tokens, think_tok,
+        )
+    return text
+
+
+def _gemini_call(
+    prompt: str,
+    temperature: float = 0.1,
+    max_tokens: int = 4096,
+    model: str | None = None,
+    thinking: str | None = None,
+    label: str = "gemini",
+) -> str:
+    """Wywołanie Gemini z jawnym wyborem modelu i poziomu myślenia.
+
+    `thinking` ∈ {minimal, low, medium, high}. Ma znaczenie, bo tokeny myślenia lecą
+    z tego samego `maxOutputTokens` co widoczny tekst: `gemini-3.6-flash` domyślnie
+    myśli na poziomie "medium", więc bez jawnego ustawienia zadania generujące długi
+    JSON (analiza czynników) rywalizują o budżet z myśleniem.
+    """
+    gen_cfg: dict = {"temperature": temperature, "maxOutputTokens": max_tokens}
+    level = thinking or GEMINI_THINKING_DEFAULT
+    if level:
+        gen_cfg["thinkingConfig"] = {"thinkingLevel": level}
+    data, mdl = _gemini_post(
+        {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": gen_cfg},
+        model=model,
+        label=label,
+    )
+    return _gemini_extract_text(data, mdl, label, max_tokens)
+
+
+def _gemini_task_call(task: str, prompt: str, temperature: float = 0.1, max_tokens: int = 4096) -> str:
+    """`_gemini_call` z modelem i poziomem myślenia wziętym z GEMINI_TASK_MODELS.
+
+    Dzięki temu wybór "model myślący vs tani" jest w JEDNYM miejscu (tabela na górze
+    pliku), a nie rozsypany po dziesięciu call-site'ach. `task` trafia też do logów,
+    więc widać per zadanie, ile tokenów zjada myślenie i czy limit jest za ciasny.
+    """
+    model, thinking = GEMINI_TASK_MODELS.get(task, (None, GEMINI_THINKING_DEFAULT))
+    return _gemini_call(
+        prompt, temperature=temperature, max_tokens=max_tokens,
+        model=model, thinking=thinking, label=task,
+    )
 
 
 # Domyślnie model z WYSZUKIWANIEM W SIECI (jak realny ChatGPT) — dzięki temu sekcja
@@ -4418,6 +4612,10 @@ GPT_FALLBACK_MODELS = [m.strip() for m in os.getenv(
 # Zwykły (bez wyszukiwania) model użyty do wariantu "tylko dane treningowe" w
 # przełączniku "z internetem / bez internetu" — patrz generate_brand_perception().
 GPT_TRAINING_MODEL = os.getenv("GPT_TRAINING_MODEL", "gpt-4o")
+# Ograniczniki retry: 4 modele × 4 próby × 40 s timeout + backoff to teoretycznie
+# ~11 minut na JEDNO wywołanie. Deadline liczy się od wejścia w _openai_call.
+OPENAI_MAX_ATTEMPTS = int(os.getenv("OPENAI_MAX_ATTEMPTS", "2"))
+OPENAI_CALL_DEADLINE = float(os.getenv("OPENAI_CALL_DEADLINE", "75"))
 
 
 def _is_search_model(model: str) -> bool:
@@ -4436,12 +4634,22 @@ def _openai_call(prompt: str, model: str = "", max_tokens: int = 500) -> tuple[s
     """
     models = [model] if model else list(dict.fromkeys([GPT_MODEL, *GPT_FALLBACK_MODELS]))
     last_err: Exception | None = None
+    # Twardy deadline na CAŁE wywołanie. Bez niego 4 modele × 4 próby × 40 s timeout
+    # + backoff daje teoretycznie ~11 minut, a `.result(timeout=180)` w audycie nie
+    # zabija wątku — to właśnie zamieniało typowy audyt w kilkuminutowy ogon p99.
+    deadline = time.monotonic() + OPENAI_CALL_DEADLINE
     for mdl in models:
+        if time.monotonic() > deadline:
+            logger.warning("OpenAI: deadline %ss przekroczony — pomijam pozostale modele", OPENAI_CALL_DEADLINE)
+            break
         payload: dict = {"model": mdl, "messages": [{"role": "user", "content": prompt}], "max_tokens": max_tokens}
         if _is_search_model(mdl):
             # Wymuś korzystanie z wyszukiwarki przez model (jak ChatGPT z web search).
             payload["web_search_options"] = {}
-        for attempt in range(4):  # do 4 prób na model
+        for attempt in range(OPENAI_MAX_ATTEMPTS):
+            if time.monotonic() > deadline:
+                last_err = last_err or RuntimeError(f"OpenAI: deadline {OPENAI_CALL_DEADLINE}s przekroczony")
+                break
             try:
                 r = requests.post(
                     "https://api.openai.com/v1/chat/completions",
@@ -4466,13 +4674,15 @@ def _openai_call(prompt: str, model: str = "", max_tokens: int = 500) -> tuple[s
                     break
                 if r.status_code in (429, 500, 502, 503, 504):
                     last_err = RuntimeError(f"OpenAI {r.status_code} (model {mdl})")
-                    if attempt < 3:
+                    if attempt < OPENAI_MAX_ATTEMPTS - 1:
                         # Respektuj Retry-After jeśli jest, inaczej backoff wykładniczy.
                         try:
                             wait = float(r.headers.get("Retry-After", ""))
                         except (TypeError, ValueError):
                             wait = 0.0
-                        time.sleep(max(wait, 1.5 * (2 ** attempt)))
+                        # Nie zasypiaj poza deadline — lepiej pojsc do nastepnego modelu.
+                        wait = min(max(wait, 1.5 * (2 ** attempt)), max(0.0, deadline - time.monotonic()))
+                        time.sleep(wait)
                         continue
                     break  # wyczerpane próby na tym modelu → następny model
                 r.raise_for_status()
@@ -4480,13 +4690,13 @@ def _openai_call(prompt: str, model: str = "", max_tokens: int = 500) -> tuple[s
                 raise
             except Exception as e:  # noqa: BLE001 — błąd sieci itp.
                 last_err = e
-                if attempt < 3:
+                if attempt < OPENAI_MAX_ATTEMPTS - 1:
                     time.sleep(1.5 * (2 ** attempt))
                     continue
     raise last_err or RuntimeError("OpenAI: nieznany błąd wywołania.")
 
 
-def _gemini_brand_call(prompt: str, temperature: float = 0.1, max_tokens: int = 400) -> dict:
+def _gemini_brand_call(prompt: str, temperature: float = 0.1, max_tokens: int = BRAND_ANSWER_MAX_TOKENS) -> dict:
     """Wywołanie Gemini z narzędziem `google_search` (grounding) dla sekcji
     "jak Cię widzą LLM-y". Bez tego narzędzia Gemini odpowiada wyłącznie z danych
     treningowych (sprzed cutoffu modelu) i nie "widzi" firm, które pojawiły się
@@ -4501,13 +4711,23 @@ def _gemini_brand_call(prompt: str, temperature: float = 0.1, max_tokens: int = 
     wynik jako "training_data" tak jak wcześniej, zamiast fałszywie podpisywać go
     jako web search.
     """
-    data, _ = _gemini_post({
+    data, mdl = _gemini_post({
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
+        "generationConfig": {
+            "temperature": temperature,
+            "maxOutputTokens": max_tokens,
+            # Pomiar percepcji marki to nie zadanie rozumowe — chcemy odpowiedź modelu,
+            # nie jego wywód. Minimalne myślenie zostawia caly budzet na tekst (przy 400
+            # tokenach kazdy token myslenia oznaczal wcześniej PUSTĄ odpowiedź podpisaną
+            # jako "available": True).
+            "thinkingConfig": {"thinkingLevel": "minimal"},
+        },
         "tools": [{"google_search": {}}],
-    })
+    }, label="brand_perception_web")
     candidate = (data.get("candidates") or [{}])[0]
-    text = ((candidate.get("content") or {}).get("parts") or [{}])[0].get("text", "")
+    # Rzuca GeminiTruncatedError przy pustej odpowiedzi — caller (_ask_gemini_web) łapie
+    # to i oznacza sekcję jako niedostępną, zamiast pokazywać puste "available: True".
+    text = _gemini_extract_text(data, mdl, "brand_perception_web", max_tokens)
     grounding = candidate.get("groundingMetadata") or {}
     seen: set = set()
     citations = []
@@ -4571,7 +4791,7 @@ def generate_brand_perception(domain: str, title: str) -> dict:
 
     def _ask_gemini_web() -> None:
         try:
-            data = _gemini_brand_call(prompt, temperature=0.1, max_tokens=400)
+            data = _gemini_brand_call(prompt, temperature=0.1, max_tokens=BRAND_ANSWER_MAX_TOKENS)
             results["gemini"]["web"] = {
                 "text": data["text"],
                 "citations": data["citations"],
@@ -4583,7 +4803,13 @@ def generate_brand_perception(domain: str, title: str) -> dict:
 
     def _ask_gemini_training() -> None:
         try:
-            text = _gemini_call(prompt, temperature=0.1, max_tokens=400)
+            # Bez routingu przez GEMINI_TASK_MODELS — patrz komentarz przy tej tabeli:
+            # tutaj model jest PRZEDMIOTEM pomiaru, wiec musi zostac glownym modelem.
+            # `thinking=minimal` + wyzszy limit, zeby myslenie nie zjadalo calej odpowiedzi.
+            text = _gemini_call(
+                prompt, temperature=0.1, max_tokens=BRAND_ANSWER_MAX_TOKENS,
+                thinking="minimal", label="brand_perception_training",
+            )
             results["gemini"]["training"] = {"text": text, "available": True, "source": "training_data"}
         except Exception as e:
             results["gemini"]["training"] = {"available": False, "error": str(e)}
@@ -4680,7 +4906,7 @@ Przeanalizuj i zwróć JSON (bez markdown, bez komentarzy):
 ai_brand_score: 0=nieznana przez żaden model, 100=doskonale i spójnie opisana przez wszystkie.
 Jeśli wszystkie modele nie mają informacji — score=0."""
     try:
-        result = _extract_json(_gemini_call(prompt, temperature=0.2, max_tokens=900))
+        result = _extract_json(_gemini_task_call("brand_gaps", prompt, temperature=0.2, max_tokens=1600))
         result["available"] = True
         return result
     except Exception as e:
@@ -5179,15 +5405,71 @@ def _result_meta() -> dict:
     }
 
 
+def _salvage_truncated_json(text: str) -> dict:
+    """Odzyskuje kompletne wpisy z URWANEGO obiektu JSON.
+
+    Model obcięty na `maxOutputTokens` zwraca np. 20 poprawnie ocenionych czynników
+    i 21. urwany w połowie. Domykanie po `rfind("}")` daje niezbalansowane nawiasy,
+    więc `json.loads` odrzucał CAŁĄ odpowiedź — 20 dobrych ocen szło do kosza.
+
+    Skanujemy znak po znaku (z poszanowaniem stringów i escape'ów), trzymając stos
+    otwartych nawiasów. Zapamiętujemy ostatnią pozycję, na której DOMKNĄŁ SIĘ pełny
+    element (obiekt/lista na dowolnym poziomie), wraz ze stanem stosu w tym momencie —
+    potem docinamy tam i domykamy pozostałe kontenery właściwymi nawiasami. Dzięki temu
+    ratujemy też listy zagnieżdżone pod kluczem (`{"queries": [{...}, {...}` z fan-outu),
+    nie tylko płaskie mapy czynników.
+
+    Nie "naprawiamy" wartości — niepełny element jest odrzucany, nigdy nie zgadywany.
+    """
+    stack: list[str] = []
+    in_str = False
+    esc = False
+    cut = -1
+    cut_stack: list[str] = []
+    for i, ch in enumerate(text):
+        if esc:
+            esc = False
+            continue
+        if ch == "\\":
+            esc = True
+            continue
+        if ch == '"':
+            in_str = not in_str
+            continue
+        if in_str:
+            continue
+        if ch in "{[":
+            stack.append("}" if ch == "{" else "]")
+        elif ch in "}]":
+            if not stack:
+                break
+            stack.pop()
+            if stack:  # domkniety element WEWNATRZ kontenera — bezpieczne miejsce ciecia
+                cut, cut_stack = i, list(stack)
+    if cut < 1 or not cut_stack:
+        raise ValueError("nie udalo sie odzyskac zadnego kompletnego elementu z urwanego JSON-a")
+    repaired = text[: cut + 1] + "".join(reversed(cut_stack))
+    return json.loads(repaired)
+
+
 def _extract_json(text: str) -> dict:
     text = text.strip()
     text = re.sub(r"^```(?:json)?\s*", "", text)
     text = re.sub(r"\s*```$", "", text)
     first = text.find("{")
     last = text.rfind("}")
-    if first != -1 and last != -1:
-        text = text[first : last + 1]
-    return json.loads(text)
+    body = text[first : last + 1] if (first != -1 and last != -1) else text
+    try:
+        return json.loads(body)
+    except ValueError:
+        # Prawdopodobnie odpowiedź urwana na limicie tokenów — ratuj kompletne wpisy
+        # zamiast tracić wszystko. Od `first`, bo `last` mógł uciąć w środku wpisu.
+        salvaged = _salvage_truncated_json(text[first:] if first != -1 else text)
+        logger.warning(
+            "JSON urwany — odzyskano %s kompletnych wpisow z %s znakow odpowiedzi",
+            len(salvaged), len(text),
+        )
+        return salvaged
 
 
 # Słowa kluczowe w slugach, które wskazują na dedykowane podstrony domeny.
@@ -5368,7 +5650,12 @@ def _enforce_score_calibration(factors: dict) -> dict:
 
 def analyze_page(url: str, page_type: str, title: str, meta_desc: str, content: str, html_checks: dict | None = None, sitemap_urls: list[str] | None = None) -> dict:
     prompt = _page_factor_prompt(page_type, url, title, meta_desc, content, html_checks, sitemap_urls)
-    return _enforce_score_calibration(_extract_json(_gemini_call(prompt, temperature=0.15, max_tokens=5000)))
+    # Limit podniesiony 5000 → 8000: article ma 23 czynniki × {score, note z cytatem},
+    # co realnie kosztuje 2100–3400 tokenów widocznego tekstu, a tokeny MYŚLENIA lecą
+    # z tego samego budżetu. Na 5000 obcięcie było kwestią czasu (i było niewidoczne).
+    return _enforce_score_calibration(
+        _extract_json(_gemini_task_call("analyze_page", prompt, temperature=0.15, max_tokens=8000))
+    )
 
 
 def generate_fan_out(page_url: str, page_title: str, content: str, sitemap_urls: list[str] | None = None) -> dict:
@@ -5422,7 +5709,7 @@ Zwróć TYLKO JSON (po polsku). Wszystkie pytania muszą dotyczyć tematu strony
 }}
 
 Dokładnie 12 pytań, różnorodne intencje, wszystkie tematycznie związane z tą podstroną."""
-    return _extract_json(_gemini_call(prompt, temperature=0.4, max_tokens=3500))
+    return _extract_json(_gemini_task_call("fan_out", prompt, temperature=0.4, max_tokens=3500))
 
 
 def generate_ai_snippet_preview(url: str, title: str, content: str) -> dict:
@@ -5549,7 +5836,7 @@ Zwróć TYLKO JSON (po polsku):
   "content_gaps": ["...", "...", "...", "...", "..."],
   "overall_assessment": "3 zdania po polsku."
 }}"""
-    return _extract_json(_gemini_call(prompt, temperature=0.3, max_tokens=2500))
+    return _extract_json(_gemini_task_call("synthesize_findings", prompt, temperature=0.3, max_tokens=3500))
 
 
 def _client_scope_note(sitemap_urls: list[str] | None) -> str:
@@ -5615,7 +5902,7 @@ Zwróć TYLKO JSON:
   "client_content_gaps": ["Temat 1 który warto opisać na blogu (prosty język, dlaczego warto)", ... 5 pozycji],
   "client_next_step": "1 zdanie: najprostszy pierwszy krok jeśli klient chce sam zacząć"
 }}"""
-    return _extract_json(_gemini_call(prompt, temperature=0.4, max_tokens=2500))
+    return _extract_json(_gemini_task_call("client_mode", prompt, temperature=0.4, max_tokens=3000))
 
 
 def generate_strategic_overview(page_audits: list[dict], synthesis: dict, scores: dict, fan_out: dict, site_title: str, client_mode_obj: dict | None = None, sitemap_urls: list[str] | None = None) -> dict:
@@ -5703,7 +5990,9 @@ Zwróć TYLKO JSON:
     ... (DOKŁADNIE 5 pozycji, posortowane od największego problemu)
   ]
 }}"""
-    return _extract_json(_gemini_call(prompt, temperature=0.35, max_tokens=2600))
+    # 2600 → 4200: to był NAJGORSZY stosunek w pliku (1800–2300 tok wymaganego tekstu
+    # na 2600 limitu = 69–88% wykorzystania), a to streszczenie czyta klient.
+    return _extract_json(_gemini_task_call("strategic_overview", prompt, temperature=0.35, max_tokens=4200))
 
 
 # --- SCORING ---
@@ -5780,7 +6069,21 @@ def audit_stream(
             # (requests) → Firecrawl scrape homepage (JS) jako ostateczny fallback.
             yield event("progress", {"message": "Wykrywanie podstron (sitemap → robots → Firecrawl /map → nav)...", "pct": 5})
             _disc_debug = {}
-            sitemap_entries = fetch_sitemap_entries(base_url, debug=_disc_debug)
+            # Sitemapa i linki z nawigacji to dwa niezależne źródła — nav-linki były
+            # pobierane PO całym łańcuchu sitemapowym, choć nie zależą od jego wyniku.
+            with ThreadPoolExecutor(max_workers=2) as _disc_ex:
+                _fut_sitemap = _disc_ex.submit(fetch_sitemap_entries, base_url, _disc_debug)
+                _fut_nav = _disc_ex.submit(fetch_homepage_nav_links, url, base_url)
+                try:
+                    sitemap_entries = _fut_sitemap.result()
+                except Exception as e:  # noqa: BLE001
+                    logger.warning("fetch_sitemap_entries nieudane: %s", e)
+                    sitemap_entries = []
+                try:
+                    nav_links = _fut_nav.result()
+                except Exception as e:  # noqa: BLE001
+                    logger.warning("fetch_homepage_nav_links nieudane: %s", e)
+                    nav_links = []
             sitemap_urls = [e["url"] for e in sitemap_entries]
             lastmod_map = {e["url"]: e["lastmod"] for e in sitemap_entries if e.get("lastmod")}
             discovery_source = "sitemap" if sitemap_urls else "firecrawl-map"
@@ -5788,7 +6091,6 @@ def audit_stream(
             if not sitemap_urls:
                 sitemap_urls = fetch_firecrawl_map(base_url)
                 methods_tried.append("firecrawl-map")
-            nav_links = fetch_homepage_nav_links(url, base_url)
             if not sitemap_urls and not nav_links:
                 discovery_source = "firecrawl-scrape-nav"
                 methods_tried.append("firecrawl-scrape-homepage")
@@ -5879,61 +6181,103 @@ def audit_stream(
         homepage_data = next((p for p in page_data if p["page_type"] == "homepage"), page_data[0])
         domain_tech_scores = build_domain_tech_scores(robots, sitemap, llms, homepage_data["html_checks"], http_headers)
 
-        yield event("progress", {"message": "PageSpeed Insights per URL (mobile)...", "pct": 40})
+        homepage_title = homepage_data["title"]
 
-        # 4b. Per-URL PageSpeed Insights (parallel, mobile strategy)
+        # --- RÓWNOLEGŁY BLOK GŁÓWNY -------------------------------------------------
+        # Wcześniej te etapy szły JEDEN PO DRUGIM, mimo że nie mają między sobą żadnej
+        # zależności danych: PageSpeed (5×, ~15–35 s) → analiza Gemini (5×, ~20–45 s) →
+        # fan-out (~10–20 s), a snippet i percepcja marki startowały dopiero 100 linii
+        # dalej. `analyze_page` nigdy nie czyta `performance_scores`, a `generate_fan_out`
+        # bierze tylko markdown + sitemap, więc wszystko to może lecieć naraz.
+        # Kolejność ZBIERANIA wyników zostaje ta sama, więc reszta funkcji się nie zmienia.
         def _psi_one(pd):
             ps = check_pagespeed(pd["url"])
             return pd["url"], ps, perf_to_scores(ps)
 
-        psi_map: dict[str, dict] = {}
-        with ThreadPoolExecutor(max_workers=min(len(page_data), 5)) as _psi_ex:
-            for fut in as_completed({_psi_ex.submit(_psi_one, pd): pd["url"] for pd in page_data}):
-                u, ps, scores = fut.result()
-                psi_map[u] = {"raw": ps, "scores": scores}
-        for pd in page_data:
-            pd["performance_scores"] = psi_map.get(pd["url"], {}).get("scores", {})
-            pd["pagespeed_raw"] = psi_map.get(pd["url"], {}).get("raw", {})
-        pagespeed = next((m["raw"] for m in psi_map.values() if m.get("raw", {}).get("available")), {"available": False})
-
-        yield event("progress", {"message": "Per-URL analiza: typ strony + czynniki z patentów Google (Gemini, parallel)...", "pct": 48})
-
-        # 5. Parallel per-page Gemini analysis
         _sitemap_urls_for_clusters = (sitemap_urls or [])[:200]
+
         def _analyze_one(pd):
             content = pd["markdown"][:MAX_CONTENT_CHARS]
             try:
                 factors = analyze_page(pd["url"], pd["page_type"], pd["title"], pd["meta_desc"], content, pd["html_checks"], _sitemap_urls_for_clusters)
             except Exception as e:
+                logger.warning("analyze_page(%s) nieudane: %s", pd["url"], e)
                 factors = {"error": {"score": 0, "note": f"Analiza nieudana: {str(e)[:200]}"}}
             return pd["url"], factors
 
-        with ThreadPoolExecutor(max_workers=5) as ex:
-            fut_analyze = {ex.submit(_analyze_one, pd): pd["url"] for pd in page_data}
-            analysis_map: dict[str, dict] = {}
-            for fut in as_completed(fut_analyze):
-                u, factors = fut.result()
-                analysis_map[u] = factors
-
-        yield event("progress", {"message": "Symulacja query fan-out dla wybranej podstrony (Gemini)...", "pct": 68})
-
-        # 6. Fan-out on a single representative service or article page (not homepage)
         _fan_out_page = next(
             (pd for pd in page_data if pd["page_type"] == "service"),
             next((pd for pd in page_data if pd["page_type"] == "article"), None),
         )
         if _fan_out_page is None:
             _fan_out_page = next((pd for pd in page_data if pd["page_type"] != "homepage"), page_data[0])
-        homepage_title = homepage_data["title"]
+
+        def _fan_out_task():
+            try:
+                return generate_fan_out(
+                    _fan_out_page["url"],
+                    _fan_out_page["title"] or homepage_title,
+                    _fan_out_page["markdown"][:12000],
+                    sitemap_urls,
+                )
+            except Exception as e:
+                logger.warning("generate_fan_out nieudane: %s", e)
+                return {"queries": [], "error": str(e)}
+
+        # Snippet AI (Perplexity) i percepcja marki (Gemini/Perplexity/GPT) też nie zależą
+        # od niczego powyżej — startują tutaj, żeby nakładały się na PSI/analizę/fan-out,
+        # a nie dopiero na syntezę.
+        _snippet_page = next(
+            (pd for pd in page_data if pd["page_type"] in ("homepage", "service")),
+            page_data[0],
+        )
+
+        def _brand_task():
+            _domain = urlparse(url).netloc or url
+            bp = generate_brand_perception(_domain, homepage_title)
+            bg = analyze_brand_gaps(bp, _domain)
+            return bp, bg
+
+        _tail_ex = ThreadPoolExecutor(max_workers=3)
+        _fut_snippet = _tail_ex.submit(
+            generate_ai_snippet_preview,
+            _snippet_page["url"],
+            _snippet_page["title"] or homepage_title,
+            _snippet_page["markdown"][:4000],
+        )
+        _fut_brand = _tail_ex.submit(_brand_task)
+        _fut_senuto = _tail_ex.submit(load_senuto_aio, url)
+
+        yield event("progress", {
+            "message": "Równolegle: PageSpeed, analiza per-URL (Gemini), fan-out, percepcja marki...",
+            "pct": 40,
+        })
+
+        _main_ex = ThreadPoolExecutor(max_workers=min(2 * len(page_data) + 1, 11))
         try:
-            fan_out = generate_fan_out(
-                _fan_out_page["url"],
-                _fan_out_page["title"] or homepage_title,
-                _fan_out_page["markdown"][:12000],
-                sitemap_urls,
-            )
-        except Exception as e:
-            fan_out = {"queries": [], "error": str(e)}
+            _fut_psi = {_main_ex.submit(_psi_one, pd): pd["url"] for pd in page_data}
+            _fut_analyze = {_main_ex.submit(_analyze_one, pd): pd["url"] for pd in page_data}
+            _fut_fan_out = _main_ex.submit(_fan_out_task)
+
+            analysis_map: dict[str, dict] = {}
+            for fut in as_completed(_fut_analyze):
+                u, factors = fut.result()
+                analysis_map[u] = factors
+
+            yield event("progress", {"message": "Zbieranie Core Web Vitals i fan-outu...", "pct": 68})
+
+            psi_map: dict[str, dict] = {}
+            for fut in as_completed(_fut_psi):
+                u, ps, scores = fut.result()
+                psi_map[u] = {"raw": ps, "scores": scores}
+            fan_out = _fut_fan_out.result()
+        finally:
+            _main_ex.shutdown(wait=False)
+
+        for pd in page_data:
+            pd["performance_scores"] = psi_map.get(pd["url"], {}).get("scores", {})
+            pd["pagespeed_raw"] = psi_map.get(pd["url"], {}).get("raw", {})
+        pagespeed = next((m["raw"] for m in psi_map.values() if m.get("raw", {}).get("available")), {"available": False})
 
         yield event("progress", {"message": "Budowanie per-URL audytów i obliczanie wyników...", "pct": 82})
 
@@ -5973,28 +6317,8 @@ def audit_stream(
 
         yield event("progress", {"message": "Synteza: priorytetyzowane rekomendacje per strona...", "pct": 90})
 
-        # Snippet AI (Perplexity) i postrzeganie marki (Gemini/Perplexity/GPT) nie zależą
-        # od syntezy — odpalamy równolegle w tle, wyniki zbieramy przed złożeniem raportu.
-        _tail_ex = ThreadPoolExecutor(max_workers=2)
-        _snippet_page = next(
-            (pd for pd in page_data if pd["page_type"] in ("homepage", "service")),
-            page_data[0],
-        )
-        _fut_snippet = _tail_ex.submit(
-            generate_ai_snippet_preview,
-            _snippet_page["url"],
-            _snippet_page["title"] or homepage_title,
-            _snippet_page["markdown"][:4000],
-        )
-
-        def _brand_task():
-            _domain = urlparse(url).netloc or url
-            bp = generate_brand_perception(_domain, homepage_title)
-            bg = analyze_brand_gaps(bp, _domain)
-            return bp, bg
-
-        _fut_brand = _tail_ex.submit(_brand_task)
-
+        # Snippet AI i percepcja marki już lecą w `_tail_ex` (start przy bloku równoległym
+        # wyżej) — tutaj tylko synteza, która realnie potrzebuje page_audits + fan_out.
         try:
             synth = synthesize_findings(page_audits, {"robots": robots, "sitemap": sitemap, "llms": llms}, domain_tech_scores, fan_out, url, homepage_title, sitemap_urls)
         except Exception as e:
@@ -6080,18 +6404,35 @@ def audit_stream(
             },
         }
 
-        yield event("progress", {"message": "Tryb Klient: tłumaczenie wyników na prosty język (osobne zapytanie)...", "pct": 95})
+        yield event("progress", {
+            "message": "Tryb Klient + streszczenie wykonawcze (Gemini, równolegle)...",
+            "pct": 95,
+        })
+        # Oba zależą od `synth` i `scores_obj`, ale NIE od siebie: overview brał
+        # `client_mode` tylko po to, żeby wziąć z niego `client_content_gaps`, i ma na to
+        # fallback na `synthesis["content_gaps"]`. Przekazujemy więc `None` i zyskujemy
+        # ~10–18 s, a treść luk zostaje deterministyczna (zawsze wersja z syntezy).
+        _final_ex = ThreadPoolExecutor(max_workers=2)
         try:
-            client_mode = translate_for_client_mode(page_audits, synth, scores_obj, fan_out, homepage_title, sitemap_urls)
-            client_mode["client_factor_explanations"] = CLIENT_FACTOR_EXPLANATIONS
-        except Exception as e:
-            client_mode = {"client_verdict": f"Tłumaczenie nieudane: {e}", "client_recommendations": [], "client_content_gaps": [], "client_next_step": "", "client_factor_explanations": CLIENT_FACTOR_EXPLANATIONS}
-
-        yield event("progress", {"message": "Strategiczne streszczenie wykonawcze (Gemini)...", "pct": 97})
-        try:
-            overview = generate_strategic_overview(page_audits, synth, scores_obj, fan_out, homepage_title, client_mode, sitemap_urls)
-        except Exception as e:
-            overview = {"headline": "", "summary": f"Nie udało się wygenerować streszczenia: {e}", "priorities": []}
+            _fut_client = _final_ex.submit(
+                translate_for_client_mode, page_audits, synth, scores_obj, fan_out, homepage_title, sitemap_urls
+            )
+            _fut_overview = _final_ex.submit(
+                generate_strategic_overview, page_audits, synth, scores_obj, fan_out, homepage_title, None, sitemap_urls
+            )
+            try:
+                client_mode = _fut_client.result(timeout=150)
+                client_mode["client_factor_explanations"] = CLIENT_FACTOR_EXPLANATIONS
+            except Exception as e:
+                logger.warning("translate_for_client_mode nieudane: %s", e)
+                client_mode = {"client_verdict": f"Tłumaczenie nieudane: {e}", "client_recommendations": [], "client_content_gaps": [], "client_next_step": "", "client_factor_explanations": CLIENT_FACTOR_EXPLANATIONS}
+            try:
+                overview = _fut_overview.result(timeout=150)
+            except Exception as e:
+                logger.warning("generate_strategic_overview nieudane: %s", e)
+                overview = {"headline": "", "summary": f"Nie udało się wygenerować streszczenia: {e}", "priorities": []}
+        finally:
+            _final_ex.shutdown(wait=False)
 
         yield event("progress", {"message": "Zbieranie: snippet AI + postrzeganie marki (liczone równolegle)...", "pct": 98})
         try:
@@ -6103,6 +6444,14 @@ def audit_stream(
         except Exception as e:
             brand_perception = {}
             brand_gaps = {"available": False, "error": str(e)}
+        try:
+            # Senuto był wołany INLINE w literale `result` niżej, czyli 3 sekwencyjne
+            # round-tripy po zakończeniu całej reszty. Potrzebuje tylko `url`, więc leci
+            # w tle razem ze snippetem i marką.
+            senuto_aio = _fut_senuto.result(timeout=60)
+        except Exception as e:
+            logger.warning("load_senuto_aio nieudane: %s", e)
+            senuto_aio = {}
         _tail_ex.shutdown(wait=False)
 
         result = {
@@ -6132,7 +6481,7 @@ def audit_stream(
             "brand_gaps": brand_gaps,
             "client_mode": client_mode,
             "overview": overview,
-            "senuto_aio": load_senuto_aio(url),
+            "senuto_aio": senuto_aio,
             "meta": _result_meta(),
         }
         # Zapis raportu (do udostępniania linkiem i przywoływania domeny ponownie).
