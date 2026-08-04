@@ -50,7 +50,14 @@ except Exception:
 FIRECRAWL_KEY = os.environ["FIRECRAWL_KEY"]
 GEMINI_KEY = os.environ["GEMINI_KEY"]
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
-GEMINI_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
+# Modele zapasowe użyte, gdy GEMINI_MODEL jest niedostępny dla klucza (403
+# PERMISSION_DENIED — np. model tylko dla płatnego tieru, albo 404 — literówka
+# w nazwie). Bez tego jeden 403 wywala CAŁY audyt, bo wszystkie sekcje LLM-owe
+# idą przez _gemini_call. Kolejność ma znaczenie: pierwszy działający wygrywa.
+GEMINI_FALLBACK_MODELS = [m.strip() for m in os.getenv(
+    "GEMINI_FALLBACK_MODELS", "gemini-3.1-flash-lite,gemini-2.5-flash-lite"
+).split(",") if m.strip()]
+GEMINI_URL_TMPL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 FIRECRAWL_SCRAPE = "https://api.firecrawl.dev/v1/scrape"
 FIRECRAWL_MAP = "https://api.firecrawl.dev/v1/map"
 PAGESPEED_KEY = os.getenv("PAGESPEED_KEY", "")
@@ -4339,19 +4346,62 @@ def weighted_domain_tech_score_pct(tech_scores: dict) -> int:
 
 # --- GEMINI ---
 
+def _gemini_error_detail(r) -> str:
+    """Wyciąga czytelny powód błędu z body odpowiedzi Google.
+
+    `raise_for_status()` gubi treść odpowiedzi, a właśnie tam Google pisze, DLACZEGO
+    odmówił (np. `PERMISSION_DENIED` + informacja, że model wymaga płatnego tieru).
+    Bez tego w logach widać tylko "403 Client Error: Forbidden for url: ...".
+    """
+    try:
+        err = (r.json() or {}).get("error") or {}
+        parts = [str(err.get("status") or ""), str(err.get("message") or "")]
+        detail = " — ".join(p for p in parts if p)
+    except Exception:  # noqa: BLE001 — body może nie być JSON-em
+        detail = ""
+    if not detail:
+        detail = (r.text or "")[:300]
+    return detail or "brak szczegółów w odpowiedzi"
+
+
+def _gemini_post(payload: dict, timeout: int = 90) -> tuple[dict, str]:
+    """Wywołanie Gemini z fallbackiem modeli. Zwraca (json_odpowiedzi, użyty_model).
+
+    403 (PERMISSION_DENIED — klucz/projekt bez dostępu do modelu) i 404 (model nie
+    istnieje) są deterministyczne dla danego modelu, więc od razu próbujemy kolejny
+    z GEMINI_FALLBACK_MODELS zamiast wywalać cały audyt. Pozostałe błędy propagują
+    się jak dotąd, ale z treścią błędu od Google w komunikacie.
+    """
+    models = list(dict.fromkeys([GEMINI_MODEL, *GEMINI_FALLBACK_MODELS]))
+    last_err: Exception | None = None
+    for mdl in models:
+        r = requests.post(
+            GEMINI_URL_TMPL.format(model=mdl),
+            params={"key": GEMINI_KEY},
+            headers={"Content-Type": "application/json"},
+            json=payload,
+            timeout=timeout,
+        )
+        if r.status_code == 200:
+            return r.json(), mdl
+        detail = _gemini_error_detail(r)
+        if r.status_code in (403, 404):
+            last_err = RuntimeError(f"Gemini {r.status_code} (model {mdl}): {detail}")
+            logger.warning(
+                "Gemini: model %s niedostepny (%s: %s) — probuje kolejny z GEMINI_FALLBACK_MODELS",
+                mdl, r.status_code, detail,
+            )
+            continue
+        raise RuntimeError(f"Gemini {r.status_code} (model {mdl}): {detail}")
+    raise last_err or RuntimeError("Gemini: brak dostępnego modelu.")
+
+
 def _gemini_call(prompt: str, temperature: float = 0.1, max_tokens: int = 4096) -> str:
-    r = requests.post(
-        GEMINI_URL,
-        params={"key": GEMINI_KEY},
-        headers={"Content-Type": "application/json"},
-        json={
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
-        },
-        timeout=90,
-    )
-    r.raise_for_status()
-    return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+    data, _ = _gemini_post({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
+    })
+    return data["candidates"][0]["content"]["parts"][0]["text"]
 
 
 # Domyślnie model z WYSZUKIWANIEM W SIECI (jak realny ChatGPT) — dzięki temu sekcja
@@ -4448,19 +4498,11 @@ def _gemini_brand_call(prompt: str, temperature: float = 0.1, max_tokens: int = 
     wynik jako "training_data" tak jak wcześniej, zamiast fałszywie podpisywać go
     jako web search.
     """
-    r = requests.post(
-        GEMINI_URL,
-        params={"key": GEMINI_KEY},
-        headers={"Content-Type": "application/json"},
-        json={
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
-            "tools": [{"google_search": {}}],
-        },
-        timeout=90,
-    )
-    r.raise_for_status()
-    data = r.json()
+    data, _ = _gemini_post({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
+        "tools": [{"google_search": {}}],
+    })
     candidate = (data.get("candidates") or [{}])[0]
     text = ((candidate.get("content") or {}).get("parts") or [{}])[0].get("text", "")
     grounding = candidate.get("groundingMetadata") or {}
