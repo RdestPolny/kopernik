@@ -49,13 +49,16 @@ except Exception:
 
 FIRECRAWL_KEY = os.environ["FIRECRAWL_KEY"]
 GEMINI_KEY = os.environ["GEMINI_KEY"]
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
 # Modele zapasowe użyte, gdy GEMINI_MODEL jest niedostępny dla klucza (403
 # PERMISSION_DENIED — np. model tylko dla płatnego tieru, albo 404 — literówka
 # w nazwie). Bez tego jeden 403 wywala CAŁY audyt, bo wszystkie sekcje LLM-owe
 # idą przez _gemini_call. Kolejność ma znaczenie: pierwszy działający wygrywa.
+# ŚWIADOMA DECYZJA: dolna granica jakości to gemini-3.5-flash-lite — NIE dopisuj tu
+# starszych/słabszych modeli (3.1-*, 2.5-*). Lepiej, żeby audyt padł z czytelnym
+# błędem, niż policzył wynik gorszym modelem i dał nieporównywalne oceny.
 GEMINI_FALLBACK_MODELS = [m.strip() for m in os.getenv(
-    "GEMINI_FALLBACK_MODELS", "gemini-3.1-flash-lite,gemini-2.5-flash-lite"
+    "GEMINI_FALLBACK_MODELS", "gemini-3.5-flash-lite"
 ).split(",") if m.strip()]
 GEMINI_URL_TMPL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 FIRECRAWL_SCRAPE = "https://api.firecrawl.dev/v1/scrape"
