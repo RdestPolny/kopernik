@@ -16,8 +16,11 @@ cp .env.example .env
 
 ## Wdrożenie
 
-Cloud Run (`kopernik`, `europe-west1`) za Firebase Hosting. Audyt działa w tle po odesłaniu odpowiedzi, więc usługa musi mieć stale przydzielony procesor:
+Cloud Run (`kopernik`, `europe-west1`) za Firebase Hosting. Z zalogowanym `gcloud`, np. w Cloud Shell:
 
 ```bash
-gcloud run deploy kopernik --source . --region europe-west1 --no-cpu-throttling
+bash scripts/deploy_test.sh   # osobny adres testowy, produkcja bez zmian
+bash scripts/publish.sh       # cały ruch na wersję testową
 ```
+
+Audyt działa w tle po odesłaniu odpowiedzi, dlatego usługa ma stale przydzielony procesor (`--no-cpu-throttling`).
