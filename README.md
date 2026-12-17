@@ -1,5 +1,23 @@
 # Kopernik
 
-AI SEO audit application and audit engine.
+Audyt widoczności firmy w wyszukiwarkach AI (ChatGPT, Gemini, Perplexity, AI Overviews). Ocenia próbkę podstron i daje wynik 0–100.
 
-The versioned API contract is documented in [docs/api-v1.md](docs/api-v1.md).
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest httpx
+cp .env.example .env
+.venv/bin/uvicorn main:root --reload --port 8080   # http://localhost:8080/llms-audit/
+.venv/bin/python -m pytest -q                      # testy bez sieci i bez kluczy
+```
+
+- [CLAUDE.md](CLAUDE.md): mapa kodu i zasady
+- [docs/scoring-review.md](docs/scoring-review.md): skąd bierze się wynik
+- [docs/api-v1.md](docs/api-v1.md): API dla integracji
+- [docs/audyt-do-oferty.md](docs/audyt-do-oferty.md): od audytu do oferty
+
+## Wdrożenie
+
+Cloud Run (`kopernik`, `europe-west1`) za Firebase Hosting. Audyt działa w tle po odesłaniu odpowiedzi, więc usługa musi mieć stale przydzielony procesor:
+
+```bash
+gcloud run deploy kopernik --source . --region europe-west1 --no-cpu-throttling
+```

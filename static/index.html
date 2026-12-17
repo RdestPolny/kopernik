@@ -117,20 +117,18 @@ button{font:inherit;cursor:pointer}
 .factor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-top:20px}
 .factor-card{border:1px solid var(--rule);border-radius:3px;padding:14px 16px;background:var(--paper);transition:border-color .15s}
 .factor-card:hover{border-color:var(--ink)}
-.factor-card[data-score="2"]{border-left:3px solid var(--green)}
-.factor-card[data-score="1"]{border-left:3px solid var(--amber)}
-.factor-card[data-score="0"]{border-left:3px solid var(--red)}
 .factor-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:6px}
 .factor-card-name{font-weight:600;font-size:0.92rem;color:var(--ink);line-height:1.35}
 .factor-card-score{font-family:var(--mono);font-size:0.7rem;font-weight:600;padding:2px 8px;border-radius:2px;white-space:nowrap}
 .factor-card-score.good{background:#E8F4EC;color:var(--green)}
 .factor-card-score.warn{background:#FBF1DD;color:var(--amber)}
 .factor-card-score.bad{background:#FBE6E4;color:var(--red)}
+.factor-card-score.none{background:var(--paper-2);color:var(--muted)}
 .factor-card-client{margin-top:8px;padding-top:8px;border-top:1px dashed var(--rule);font-size:0.85rem;color:var(--ink-2);font-style:italic}
 
 /* --- CONTENT GAPS --- */
 .gap-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:20px}
-.gap-card{background:var(--paper-2);border-left:3px solid var(--gold);padding:16px 18px;border-radius:2px;font-size:0.95rem}
+.gap-card{background:var(--paper-2);border:1px solid var(--rule);padding:16px 18px;border-radius:2px;font-size:0.95rem}
 
 /* --- FAN-OUT --- */
 .fan-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:20px}
@@ -143,24 +141,6 @@ button{font:inherit;cursor:pointer}
 .fan-cov.missing{background:#FBE6E4;color:var(--red)}
 .fan-note{font-size:0.8rem;color:var(--muted);margin-top:6px;line-height:1.45}
 .fan-note a{color:inherit;text-decoration:underline}
-/* Sekcja AIO (dane Senuto) */
-.aio-sec{margin:0 0 26px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);overflow:hidden}
-.aio-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid var(--rule);background:var(--paper-2)}
-.aio-head h3{margin:0;font-size:1.15rem;letter-spacing:-0.01em}
-.aio-src{font-family:var(--mono);font-size:0.66rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted)}
-.aio-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule)}
-.aio-tile{background:var(--paper);padding:16px 20px}
-.aio-tile .num{font-family:var(--sans);font-size:1.9rem;font-weight:700;letter-spacing:-0.02em;line-height:1.05}
-.aio-tile .lbl{font-size:0.82rem;color:var(--ink-2);margin-top:4px}
-.aio-tile .hint{font-size:0.72rem;color:var(--muted);margin-top:2px}
-.aio-dist{padding:16px 20px;border-top:1px solid var(--rule)}
-.aio-dist .dist-title{font-family:var(--mono);font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:10px}
-.aio-bar{display:flex;height:26px;border-radius:4px;overflow:hidden;background:var(--paper-2);font-family:var(--mono);font-size:0.7rem}
-.aio-bar span{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;min-width:0}
-.aio-bar .b3{background:#16a34a}.aio-bar .b10{background:#5b8def}.aio-bar .b50{background:#9aa3b0}
-.aio-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:0.78rem;color:var(--ink-2)}
-.aio-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.aio-note{padding:12px 20px;border-top:1px solid var(--rule);font-size:0.8rem;color:var(--muted)}
 /* Porównanie AIO w sekcji diagnozy (ciemne tło overview) */
 .aio-diag{margin-top:26px;padding-top:22px;border-top:1px solid rgba(255,255,255,0.14)}
 .aio-diag-head{font-family:var(--mono);font-size:0.66rem;text-transform:uppercase;letter-spacing:0.14em;color:var(--gold-2);font-weight:600;margin-bottom:10px}
@@ -191,7 +171,7 @@ button{font:inherit;cursor:pointer}
 .locked-wrap{position:relative;overflow:hidden;border-radius:6px}
 .locked-wrap > .locked-content{filter:blur(6px);pointer-events:none;user-select:none;-webkit-user-select:none;opacity:0.55;transition:filter .2s, opacity .2s}
 .locked-wrap::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom, rgba(247,246,241,0.55) 0%, rgba(247,246,241,0.85) 100%);pointer-events:none;z-index:1}
-.locked-card{background:#fff;border:1px solid var(--rule);border-top:3px solid var(--gold);border-radius:6px;padding:24px 28px;max-width:640px;width:100%;box-shadow:0 18px 40px rgba(10,10,10,0.18);text-align:center}
+.locked-card{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:24px 28px;max-width:640px;width:100%;box-shadow:0 18px 40px rgba(10,10,10,0.18);text-align:center}
 .locked-card h3{font-size:1.35rem;margin-bottom:10px}
 .locked-card p{color:var(--muted);font-size:0.95rem;margin-bottom:18px;line-height:1.55}
 .locked-card form{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -276,9 +256,9 @@ button{font:inherit;cursor:pointer}
 @media(max-width:600px){.priority-item .priority-body{padding-left:20px}}
 .priority-item .priority-body h4{font-family:var(--mono);font-size:0.68rem;color:var(--gold);text-transform:uppercase;letter-spacing:0.1em;margin:0 0 4px;font-weight:600}
 .priority-item .priority-body p{font-size:0.92rem;color:var(--ink-2);line-height:1.55;margin:0}
-.priority-item .priority-body .pb-card{padding:12px 14px;border-radius:5px;background:#f5f4ef;border-left:3px solid #c4c2bb}
-.priority-item .priority-body .pb-card.why{background:#fdf6dd;border-left-color:#edd971}
-.priority-item .priority-body .pb-card.fix{background:#e8f4ec;border-left-color:#4ade80}
+.priority-item .priority-body .pb-card{padding:12px 14px;border-radius:5px;background:#f5f4ef}
+.priority-item .priority-body .pb-card.why{background:#fdf6dd}
+.priority-item .priority-body .pb-card.fix{background:#e8f4ec}
 .priority-mark{font-family:var(--mono);font-size:0.95rem;font-weight:700;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%}
 .priority-mark.missing{background:#FBE6E4;color:var(--red)}
 .priority-mark.partial{background:#FBF1DD;color:var(--amber)}
@@ -327,8 +307,8 @@ button{font:inherit;cursor:pointer}
 .signal-bars[data-value="3"] .signal-bar.on{background:#dc2626}
 .factor-context{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:760px){.factor-context{grid-template-columns:1fr}}
-.factor-context-card{padding:16px 18px;border-radius:6px;background:#f5f4ef;border-left:3px solid #c4c2bb}
-.factor-context-card.why{background:#fdf6dd;border-left-color:#edd971}
+.factor-context-card{padding:16px 18px;border-radius:6px;background:#f5f4ef}
+.factor-context-card.why{background:#fdf6dd}
 .factor-context-card h4{margin:0 0 8px;color:var(--muted)}
 .factor-context-card.why h4{color:#7a5f00}
 .factor-context-card p{margin:0;font-size:0.95rem;line-height:1.55}
@@ -341,16 +321,14 @@ button{font:inherit;cursor:pointer}
 .factor-body p{font-size:0.94rem;color:var(--ink-2);line-height:1.6}
 .factor-body a{color:var(--ink)}
 .obs-list{display:flex;flex-direction:column;gap:6px;margin-top:6px}
-.obs-row{display:grid;grid-template-columns:90px minmax(180px,1fr) minmax(220px,2fr);gap:14px;align-items:start;padding:10px 14px;border-left:2px solid var(--rule);background:var(--paper-2);border-radius:0 4px 4px 0}
-.obs-row.missing{border-left-color:var(--red)}
-.obs-row.partial{border-left-color:var(--amber)}
-.obs-row.ok{border-left-color:var(--green)}
+.obs-row{display:grid;grid-template-columns:90px minmax(180px,1fr) minmax(220px,2fr);gap:14px;align-items:start;padding:10px 14px;border:1px solid var(--rule);background:var(--paper-2);border-radius:4px}
 .obs-url{font-family:var(--mono);font-size:0.72rem;color:var(--muted);word-break:break-all;line-height:1.4}
 .obs-url .obs-url-type{display:block;color:var(--ink-2);font-weight:600;margin-bottom:2px}
 .obs-status{font-family:var(--mono);font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;align-self:center}
 .obs-status.missing{color:var(--red)}
 .obs-status.partial{color:var(--amber)}
 .obs-status.ok{color:var(--green)}
+.obs-status.info,.obs-status.unknown,.factor-status.info,.factor-status.unknown{color:var(--muted)}
 .obs-note{font-size:0.88rem;line-height:1.5;color:var(--ink-2)}
 .obs-note.is-empty{color:var(--muted);font-style:italic}
 @media (max-width:680px){.obs-row{grid-template-columns:1fr;gap:4px}.obs-status{align-self:start}}
@@ -359,8 +337,6 @@ button{font:inherit;cursor:pointer}
 /* Tiny chips */
 .chip-line{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .ui-chip{font-family:var(--mono);font-size:0.62rem;text-transform:uppercase;letter-spacing:0.08em;border:1px solid var(--rule);background:var(--paper-2);padding:2px 8px;border-radius:999px;color:var(--ink-2)}
-.ui-chip.patent{background:#EEE7FF;border-color:#C5B5FF}
-.ui-chip.schema{background:#E6F9EC;border-color:#9ED5B3}
 
 /* OK fold */
 .ok-fold{margin-top:18px}
@@ -412,6 +388,11 @@ button{font:inherit;cursor:pointer}
 .bp-source-badge{font-family:var(--mono);font-size:0.66rem;padding:2px 7px;border-radius:2px;margin-left:auto}
 .bp-source-badge.web{background:#e8f4ec;color:#0f7b36}
 .bp-source-badge.train{background:#f0f2ff;color:#3a57b5}
+.bp-source-badge.bad{background:#FBE6E4;color:var(--red)}
+.bp-source-badge.warn{background:#FBF1DD;color:var(--amber)}
+.bp-question{font-size:0.95rem;color:var(--ink);margin:14px 0 0;max-width:70ch}
+.bp-verdict{margin:0 0 10px}
+.bp-verdict .bp-source-badge{margin-left:0}
 .bp-text{font-size:0.88rem;line-height:1.6;color:var(--ink)}
 .bp-text p{margin:0 0 8px}
 .bp-text p:last-child{margin-bottom:0}
@@ -455,7 +436,7 @@ button{font:inherit;cursor:pointer}
         <button class="active" data-mode="sales">Sprzedaż</button>
         <button data-mode="seo">SEO</button>
       </div>
-      <span>v2.0</span>
+      <span>v3.0</span>
       <span>·</span>
       <span id="nav-date"></span>
     </div>
@@ -467,7 +448,7 @@ button{font:inherit;cursor:pointer}
   <div class="inner" style="display:flex; justify-content:space-between; gap:40px; align-items:stretch; flex-wrap:wrap;">
     <div class="hero-left" style="flex:1; min-width:300px; max-width:560px;">
       <h1>Czy Twoja strona istnieje dla <em>AI</em>?</h1>
-      <p class="lede">Kompleksowy audyt widoczności w ekosystemie LLM. Sprawdzamy <strong>E-E-A-T</strong>, topical authority, ekstraktywność treści dla RAG, schema, fan-out zapytań oraz sprawdzalne sygnały z bazy patentów Google — per podstrona, z dopasowaniem factor setu do typu strony.</p>
+      <p class="lede">Sprawdzamy, czy ChatGPT, Gemini i Perplexity znają Twoją firmę i czy mają co zacytować z Twojej strony. Oceniamy <strong>E-E-A-T</strong>, topical authority, dane strukturalne i treść, a każdy typ podstrony według własnych kryteriów.</p>
       <form class="form" id="auditForm">
         <input type="text" id="urlInput" placeholder="twojadomena.pl" autocomplete="url" autocapitalize="none" autocorrect="off" spellcheck="false" required>
         <button type="submit" class="btn" id="submitBtn">Uruchom audyt</button>
@@ -512,7 +493,7 @@ button{font:inherit;cursor:pointer}
 <footer class="footer">
   <div class="footer-inner">
     <div>Strategiczni · AI SEO Audit · <a href="https://strategiczni.pl">strategiczni.pl</a></div>
-    <div>Powered by Firecrawl · Gemini · Chart.js</div>
+    <div>Audyt próbki podstron · Gemini · ChatGPT · Perplexity</div>
   </div>
 </footer>
 
@@ -570,287 +551,112 @@ function auditLoaderError(msg) {
   if (wrap) { setAuditStep(msg); const last = wrap.lastChild; if (last) last.style.color = '#ff6b6b'; }
 }
 
-const PRO_UNLOCKED = new URLSearchParams(location.search).has('pro');
-const isBizMode = (m) => m === 'lead' || m === 'sales';
-let currentMode = PRO_UNLOCKED ? 'sales' : 'lead';
+// --- Dostęp: o zawartości raportu decyduje serwer, przeglądarka tylko przekazuje klucz ---
+const store = {
+  get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (e) { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} },
+};
+const pageParams = new URLSearchParams(location.search);
+if (pageParams.get('pro')) {
+  store.set('kopernik_pro', pageParams.get('pro'));
+  pageParams.delete('pro');  // klucz zespołu nie zostaje w adresie, który łatwo komuś wysłać
+  history.replaceState(null, '', location.pathname + (pageParams.toString() ? '?' + pageParams : ''));
+}
+let isPro = false;
+let currentMode = 'lead';
 let currentResult = null;
-// Odblokowanie raportu jest per-domena: podanie maila odblokowuje TYLKO raport tej domeny.
-// Wpisanie później innej domeny ponownie poprosi o e-mail.
-function domainKey(r) {
-  let d = '';
-  try { d = new URL((r && r.url) || '').hostname.replace(/^www\./, '').toLowerCase(); }
-  catch (e) { d = ((r && r.url) || '').toLowerCase(); }
-  return d;
+
+function domainKey(r) { return (r && r.domain) || hostOf((r && r.url) || ''); }
+function hostOf(url) {
+  try { return new URL(/^https?:/i.test(url) ? url : 'https://' + url).hostname.replace(/^www\./, '').toLowerCase(); }
+  catch (e) { return ''; }
 }
-function getUnlockedDomains() {
-  try { const a = JSON.parse(localStorage.getItem('aiseo_unlocked_domains') || '[]'); return Array.isArray(a) ? a : []; }
-  catch (e) { return []; }
+function isGated(r) { return r.access !== 'full'; }
+
+// Wspólne wywołanie API. Komunikat błędu pochodzi z serwera i jest po polsku.
+async function api(path, params = {}, options = {}) {
+  const query = new URLSearchParams(params).toString();
+  const key = store.get('kopernik_pro', '');
+  const headers = {...(options.headers || {}), ...(key ? {'X-Pro-Token': key} : {})};
+  const res = await fetch(path + (query ? '?' + query : ''), {...options, headers});
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const error = new Error(typeof data.detail === 'string' ? data.detail : 'Serwer nie odpowiedział poprawnie. Spróbuj ponownie za chwilę.');
+    error.status = res.status;
+    throw error;
+  }
+  return data;
 }
-function isDomainUnlocked(d) { return !!d && getUnlockedDomains().indexOf(d) !== -1; }
-function unlockDomain(d) {
-  if (!d) return;
-  try {
-    const arr = getUnlockedDomains();
-    if (arr.indexOf(d) === -1) { arr.push(d); localStorage.setItem('aiseo_unlocked_domains', JSON.stringify(arr)); }
-  } catch (e) {}
-}
+const unlockToken = domain => store.get('kopernik_unlock', {})[domain] || '';
+
+const proReady = store.get('kopernik_pro', '')
+  ? api('pro').then(d => { isPro = !!d.pro; if (isPro) currentMode = 'sales'; }).catch(() => {})
+  : Promise.resolve();
 
 document.getElementById('modeToggleNav').addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-mode]');
   if (!btn) return;
   currentMode = btn.dataset.mode;
   document.querySelectorAll('#modeToggleNav button').forEach(b => b.classList.toggle('active', b === btn));
-  applyMode();
+  if (currentResult) refreshAuditView();
 });
 
-// Domeny z gotowym, stałym raportem — renderujemy natychmiast, bez pobierania
-// podstron i bez uruchamiania audytu.
-const INSTANT_REPORT_DOMAINS = ['strategiczni.pl'];
-
-function instantReportHost(url) {
-  try {
-    const h = new URL(url).hostname.replace(/^www\./, '').toLowerCase();
-    return INSTANT_REPORT_DOMAINS.includes(h) ? h : '';
-  } catch (_) { return ''; }
-}
-
-async function renderInstantReport(host) {
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'Audytuję...';
-  results.classList.add('hidden');
-  results.innerHTML = '';
-  showAuditLoader('Ładuję raport…');
-  setAuditPct(60);
-  try {
-    const r = await fetch('report?domain=' + encodeURIComponent(host));
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const data = await r.json();
-    if (!data || !data.found || !data.result) throw new Error('brak raportu');
-    setAuditPct(100);
-    currentResult = data.result;
-    renderResult(data.result);
-    submitBtn.disabled = false;
-    submitBtn.textContent = 'Audytuj kolejną';
-  } catch (err) {
-    // awaryjnie: normalny przepływ audytu
-    await fetchCandidatesAndPick('https://' + host);
-  }
-}
-
-form.addEventListener('submit', async (e) => {
+form.addEventListener('submit', (e) => {
   e.preventDefault();
   const url = normalizeUrl(urlInput.value);
-  if (!url) return;
+  if (!url) {
+    showAuditLoader();
+    auditFailed('To nie wygląda na adres strony. Wpisz na przykład twojadomena.pl.');
+    return;
+  }
   urlInput.value = url;
-  const host = instantReportHost(url);
-  if (host) { await renderInstantReport(host); return; }
-  await fetchCandidatesAndPick(url);
+  startAudit(url);
 });
 
-async function fetchCandidatesAndPick(url) {
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'Szukam podstron...';
-  showAuditLoader('Pobieram sitemapę i klasyfikuję podstrony...');
-  setAuditPct(5);
-  try {
-    const r = await fetch(`audit/candidates?url=${encodeURIComponent(url)}`);
-    if (!r.ok) throw new Error('Błąd pobierania kandydatów');
-    const data = await r.json();
-    const box = heroBox();
-    if (box) { box.style.display = 'none'; box.innerHTML = ''; }
-    showPagePicker(data);
-  } catch (err) {
-    auditLoaderError('Błąd: ' + err.message);
-    submitBtn.disabled = false;
-    submitBtn.textContent = 'Spróbuj ponownie';
-  }
-}
-
-function showPagePicker(data) {
-  const cand = data.candidates || {};
-  const homepage = data.homepage;
-  const groups = [
-    {key: 'service', label: 'Strona usługowa / oferta / produkt', hint: 'Podstrona, na której faktycznie sprzedajesz — opis konkretnej usługi, produktu lub oferty (np. /uslugi/…, /produkt/…). To właśnie takie strony AI najczęściej podaje w odpowiedzi na pytania zakupowe, dlatego sprawdzamy, czy Twoja jest dla modeli zrozumiała i „wybieralna”.', required: true},
-    {key: 'article', label: 'Artykuł / wpis blogowy / poradnik', hint: 'Treść ekspercka, która nie sprzedaje wprost, tylko odpowiada na pytania — blog, poradnik, baza wiedzy lub FAQ. To ona buduje autorytet tematyczny i najczęściej trafia do odpowiedzi AI wraz z cytowaniem źródła.', required: true},
-    {key: 'about', label: 'O firmie / zespół / kontakt', hint: 'Strona, która pokazuje, kto stoi za marką — zespół, doświadczenie, dane firmy. Buduje sygnały wiarygodności (E-E-A-T), po których AI ocenia, czy można Ci zaufać. Nie masz takiej strony? Możesz pominąć ten krok.', required: false},
-  ];
-  const total = groups.length;
-  const dots = groups.map((g, i) => `<span class="pp-dot${i === 0 ? ' active' : ''}" data-dot="${i}"></span>`).join('');
-  const stepsHtml = groups.map((g, i) => `
-    <div class="pp-step" data-step="${i}" style="${i === 0 ? '' : 'display:none;'}">
-      ${renderPickerGroup(g, cand[g.key] || [])}
-    </div>`).join('');
-  const html = `
-    <div id="pagePickerOverlay" style="position:fixed;inset:0;background:rgba(10,10,10,0.7);z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;">
-      <style>
-        #pagePickerOverlay .pp-dot{flex:1;height:4px;border-radius:2px;background:#e8e8e8;transition:background .2s;}
-        #pagePickerOverlay .pp-dot.active{background:#edd971;}
-      </style>
-      <div style="background:#fff;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;border-radius:6px;padding:32px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
-          <h2 style="margin:0;font-size:1.4rem;">Potwierdź podstrony do audytu</h2>
-          <span id="ppStepLabel" style="font-size:0.82rem;color:#6B6B68;white-space:nowrap;">Krok 1 z ${total}</span>
-        </div>
-        <div style="display:flex;gap:6px;margin-bottom:18px;">${dots}</div>
-        <p style="color:#6B6B68;margin:0 0 22px;font-size:0.92rem;line-height:1.5;">Audyt nie analizuje całej strony naraz, tylko po jednej reprezentatywnej podstronie każdego typu — bo AI ocenia stronę usługową, artykuł i stronę „o firmie” zupełnie innym zestawem kryteriów. Stronę główną (${esc(homepage)}) bierzemy automatycznie. W każdym kroku wskaż jeden adres danego typu — poniżej podpowiadamy kandydatów wykrytych przez Gemini, ale możesz też wpisać własny URL.</p>
-        <form id="pagePickerForm">
-          ${stepsHtml}
-          <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap;align-items:center;">
-            <button type="button" id="ppBack" style="background:transparent;border:1px solid #ccc;padding:12px 24px;cursor:pointer;border-radius:3px;display:none;">← Wstecz</button>
-            <button type="button" id="ppNext" class="btn" style="background:#edd971;color:#0A0A0A;border:none;padding:12px 24px;font-weight:600;cursor:pointer;border-radius:3px;">Dalej →</button>
-            <button type="submit" id="ppSubmit" class="btn" style="background:#edd971;color:#0A0A0A;border:none;padding:12px 24px;font-weight:600;cursor:pointer;border-radius:3px;display:none;">Audytuj wybrane</button>
-            <button type="button" id="pickerCancel" style="background:transparent;border:none;color:#6B6B68;padding:12px 8px;cursor:pointer;margin-left:auto;">Anuluj</button>
-          </div>
-        </form>
-      </div>
-    </div>`;
-  document.body.insertAdjacentHTML('beforeend', html);
-
-  const overlay = document.getElementById('pagePickerOverlay');
-  const stepLabel = document.getElementById('ppStepLabel');
-  const backBtn = document.getElementById('ppBack');
-  const nextBtn = document.getElementById('ppNext');
-  const submitStepBtn = document.getElementById('ppSubmit');
-  let step = 0;
-
-  function pickedUrl(key) {
-    const radio = overlay.querySelector(`input[name="pick_${key}"]:checked`);
-    if (!radio || radio.value === '__skip__') return '';
-    if (radio.value === '__custom__') {
-      const cf = document.getElementById(`custom_${key}`);
-      return cf ? cf.value.trim() : '';
-    }
-    return radio.value;
-  }
-
-  function showStep(i) {
-    step = i;
-    overlay.querySelectorAll('.pp-step').forEach(el => {
-      el.style.display = (Number(el.dataset.step) === i) ? '' : 'none';
-    });
-    overlay.querySelectorAll('.pp-dot').forEach(d => {
-      d.classList.toggle('active', Number(d.dataset.dot) <= i);
-    });
-    stepLabel.textContent = `Krok ${i + 1} z ${total}`;
-    backBtn.style.display = i === 0 ? 'none' : '';
-    const last = i === total - 1;
-    nextBtn.style.display = last ? 'none' : '';
-    submitStepBtn.style.display = last ? '' : 'none';
-  }
-
-  function validateStep(i) {
-    const g = groups[i];
-    if (!g.required) return true;
-    if (!pickedUrl(g.key)) {
-      alert('Wskaż podstronę dla tego kroku lub wpisz własny URL.');
-      return false;
-    }
-    return true;
-  }
-
-  backBtn.addEventListener('click', () => { if (step > 0) showStep(step - 1); });
-  nextBtn.addEventListener('click', () => { if (validateStep(step)) showStep(step + 1); });
-  document.getElementById('pickerCancel').addEventListener('click', closePagePicker);
-  showStep(0);
-
-  document.getElementById('pagePickerForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (!validateStep(step)) return;
-    const picks = [];
-    groups.forEach(g => {
-      const url = pickedUrl(g.key);
-      if (url) picks.push({url, page_type: g.key});
-    });
-    closePagePicker();
-    startAudit(homepage, picks);
-  });
-}
-
-function renderPickerGroup(group, items) {
-  const opts = items.map((it, i) => `
-    <label style="display:flex;align-items:flex-start;gap:8px;padding:8px;border:1px solid #eee;border-radius:3px;margin-bottom:6px;cursor:pointer;">
-      <input type="radio" name="pick_${group.key}" value="${esc(it.url)}" ${i === 0 ? 'checked' : ''} style="margin-top:3px;">
-      <span style="flex:1;min-width:0;">
-        <span style="display:block;font-size:0.88rem;color:#1A1A1A;word-break:break-all;">${esc(it.url)}</span>
-        ${it.reason ? `<span style="display:block;font-size:0.78rem;color:#6B6B68;margin-top:2px;">${esc(it.reason)}</span>` : ''}
-      </span>
-    </label>`).join('');
-  return `
-    <div style="margin-bottom:20px;">
-      <div style="font-weight:600;font-size:0.95rem;margin-bottom:4px;">${esc(group.label)}${group.required ? '' : ' <span style="color:#6B6B68;font-weight:400;">— opcjonalna</span>'}</div>
-      ${group.hint ? `<div style="color:#6B6B68;font-size:0.82rem;margin-bottom:10px;">${esc(group.hint)}</div>` : ''}
-      ${items.length ? opts : '<div style="color:#6B6B68;font-size:0.85rem;font-style:italic;margin-bottom:8px;">Brak automatycznych sugestii — wpisz własny URL.</div>'}
-      <label style="display:flex;align-items:center;gap:8px;padding:8px;border:1px dashed #ccc;border-radius:3px;cursor:pointer;">
-        <input type="radio" name="pick_${group.key}" value="__custom__" ${items.length ? '' : 'checked'}>
-        <span style="font-size:0.85rem;color:#6B6B68;">Własny URL:</span>
-        <input type="url" id="custom_${group.key}" placeholder="https://..." style="flex:1;border:none;border-bottom:1px solid #ccc;padding:4px;font:inherit;outline:none;">
-      </label>
-      ${group.required ? '' : `<label style="display:flex;align-items:center;gap:8px;padding:4px 8px;cursor:pointer;"><input type="radio" name="pick_${group.key}" value="__skip__"><span style="font-size:0.82rem;color:#6B6B68;">Pomiń</span></label>`}
-    </div>`;
-}
-
-function closePagePicker() {
-  const ov = document.getElementById('pagePickerOverlay');
-  if (ov) ov.remove();
+function auditFailed(message) {
+  auditLoaderError(message);
   submitBtn.disabled = false;
-  submitBtn.textContent = 'Uruchom audyt';
+  submitBtn.textContent = 'Spróbuj ponownie';
 }
 
-function startAudit(url, picks) {
+async function startAudit(url) {
   submitBtn.disabled = true;
   submitBtn.textContent = 'Audytuję...';
   results.classList.add('hidden');
   results.innerHTML = '';
   showAuditLoader('Startuję audyt...');
-
-  let qs = `url=${encodeURIComponent(url)}`;
-  if (picks && picks.length) qs += `&picks=${encodeURIComponent(JSON.stringify(picks))}`;
-
-  // Używamy async job API zamiast EventSource — Firebase Hosting buforuje SSE
-  // i ma 60s timeout na rewrite. Polling krótkich zapytań omija oba ograniczenia.
-  fetch(`audit/start?${qs}`)
-    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-    .then(({ job_id }) => _pollAuditJob(job_id))
-    .catch(err => {
-      auditLoaderError('Błąd startu audytu: ' + (err.message || err));
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Spróbuj ponownie';
-    });
+  try {
+    const job = await api('audit/start', {url});
+    const result = await waitForAudit(job.job_id, hostOf(url));
+    await proReady;
+    setAuditPct(100);
+    renderResult(result);
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Audytuj kolejną';
+  } catch (err) {
+    auditFailed(err instanceof TypeError ? 'Nie ma połączenia z serwerem. Sprawdź internet i spróbuj ponownie.' : err.message);
+  }
 }
 
-function _pollAuditJob(job_id) {
-  let failures = 0;
-  const timer = setInterval(async () => {
+// Krótkie zapytania o postęp zamiast jednego długiego: Firebase Hosting ucina żądania po 60 s.
+// Chwilowa przerwa w sieci nie kończy audytu, bo stan zadania jest zapisany na serwerze.
+async function waitForAudit(jobId, domain) {
+  let failures = 0, lastStep = '';
+  for (;;) {
+    await new Promise(resolve => setTimeout(resolve, failures ? 4000 : 2000));
+    let job;
     try {
-      const r = await fetch(`audit/result?job_id=${encodeURIComponent(job_id)}`);
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const data = await r.json();
-      if (data.pct != null) setAuditPct(data.pct);
-      if (data.message) setAuditStep(data.message);
+      job = await api('audit/result', {job_id: jobId, t: unlockToken(domain)});
       failures = 0;
-      if (data.status === 'done') {
-        clearInterval(timer);
-        setAuditPct(100);
-        setAuditStep('Audyt zakończony.');
-        currentResult = data.result;
-        renderResult(data.result);
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Audytuj kolejną';
-      } else if (data.status === 'error') {
-        clearInterval(timer);
-        auditLoaderError('Błąd: ' + (data.error || 'nieznany'));
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Spróbuj ponownie';
-      }
     } catch (err) {
-      if (++failures >= 4) {
-        clearInterval(timer);
-        auditLoaderError('Brak odpowiedzi serwera.');
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Spróbuj ponownie';
-      }
+      if ((err.status && err.status < 500) || ++failures >= 12) throw err;
+      continue;
     }
-  }, 2500);
+    if (job.status === 'done') return job.result;
+    if (job.status === 'error') throw new Error(job.error);
+    setAuditPct(job.pct);
+    if (job.message !== lastStep) setAuditStep(lastStep = job.message);
+  }
 }
 
 function esc(s) { return (s||'').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -880,56 +686,45 @@ function normalizeUrl(raw) {
   } catch (_) { return ''; }
 }
 
-function renderGaps(r, mode) {
-  const gaps = isBizMode(mode)
-    ? (r.client_mode?.client_content_gaps || [])
-    : (r.synthesis?.content_gaps || []);
-  if (!gaps.length) return '<div class="gap-card">Brak istotnych luk treści.</div>';
+function renderGaps(r) {
+  const gaps = r.synthesis?.content_gaps || [];
+  if (!gaps.length) return '<div class="gap-card">Nie mamy danych o brakujących tematach.</div>';
   return gaps.map(g => `<div class="gap-card">${esc(g)}</div>`).join('');
 }
 
-// Pokrycie fan-out dotyczy WYŁĄCZNIE audytowanej podstrony (nie całej domeny).
-const FAN_COV_LABELS = {
-  covered: 'pokryte',
-  partial: 'częściowo na tej podstronie',
-  missing: 'brak na tej podstronie',
-};
+function renderClusters(r) {
+  const clusters = (r.topical?.clusters || []).filter(c => c.articles > 1);
+  if (!clusters.length) return '';
+  return `<div class="chip-line">${clusters.map(c => `<span class="ui-chip">${esc(c.name)} · ${c.articles}</span>`).join('')}</div>`;
+}
+
+const FAN_COV_LABELS = {covered: 'jest odpowiedź', partial: 'częściowo', missing: 'brak odpowiedzi'};
 function renderFanOut(fan) {
   const qs = fan.queries || [];
-  if (!qs.length) return '<div class="gap-card">Brak danych fan-out.</div>';
+  if (!qs.length) return '<div class="gap-card">Nie mamy danych o pytaniach kupujących.</div>';
   return qs.map(q => {
-    const cov = q.coverage || 'missing';
-    const note = (cov !== 'covered' && q.gap_note)
-      ? `<div class="fan-note">${esc(q.gap_note)}</div>` : '';
-    const elsewhere = (cov !== 'covered' && q.elsewhere_url)
-      ? `<div class="fan-note">Prawdopodobna odpowiedź w domenie (poza audytem): <a href="${esc(q.elsewhere_url)}" target="_blank" rel="noopener">${esc(q.elsewhere_url)}</a></div>` : '';
+    const open = q.coverage !== 'covered';
+    const note = open && q.gap_note ? `<div class="fan-note">${esc(q.gap_note)}</div>` : '';
+    const elsewhere = open && q.elsewhere_url
+      ? `<div class="fan-note">Odpowiedź może być tutaj: <a href="${esc(q.elsewhere_url)}" target="_blank" rel="noopener">${esc(q.elsewhere_url)}</a></div>` : '';
     return `
     <div class="fan-item">
-      <div class="fan-q"><span class="intent">${esc(q.intent || 'query')}</span>${esc(q.query || '')}${note}${elsewhere}</div>
-      <div class="fan-cov ${esc(cov)}">${esc(FAN_COV_LABELS[cov] || cov)}</div>
+      <div class="fan-q"><span class="intent">${esc(q.intent)}</span>${esc(q.query)}${note}${elsewhere}</div>
+      <div class="fan-cov ${esc(q.coverage)}">${esc(FAN_COV_LABELS[q.coverage] || q.coverage)}</div>
     </div>`;
   }).join('');
 }
 
-
-function renderDomainTech(r, domainMeta) {
-  const scores = r.domain_technical?.scores || {};
-  const mode = currentMode;
-  return Object.entries(scores).map(([k, v]) => {
-    const dm = domainMeta[k] || {};
-    const label = (v === 0 && dm.label_fail) ? dm.label_fail : (dm.label || k);
-    const cls = v === 2 ? 'good' : v === 1 ? 'warn' : 'bad';
-    const scTxt = v === 2 ? 'OK' : v === 1 ? 'CZĘŚC.' : 'BRAK';
-    const clientExp = r.client_mode?.client_factor_explanations?.[k] || '';
-    return `
-      <div class="factor-card" data-score="${v}">
+function renderDomainTech(r) {
+  const tone = {ok: 'good', partial: 'warn', missing: 'bad'};
+  return (r.factor_index || []).filter(f => f.is_domain && f.group === 'technical').map(f => `
+      <div class="factor-card">
         <div class="factor-card-head">
-          <div class="factor-card-name">${esc(label)}</div>
-          <span class="factor-card-score ${cls}">${scTxt}</span>
+          <div class="factor-card-name">${esc(factorDisplayLabel(f, f.status))}</div>
+          <span class="factor-card-score ${tone[f.status] || 'none'}">${esc(statusLabel(f.status))}</span>
         </div>
-        ${isBizMode(mode) && clientExp ? `<div class="factor-card-client">${esc(clientExp)}</div>` : ''}
-      </div>`;
-  }).join('');
+        <div class="factor-card-client">${esc(f.observations[0]?.note || '')}</div>
+      </div>`).join('');
 }
 
 function renderPagesList(pages) {
@@ -946,7 +741,7 @@ function renderPagesList(pages) {
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <span class="badge page-type">${esc(pa.page_type_label || pa.page_type)}</span>
-              ${pa.reason ? `<span class="badge">${esc(pa.reason)}</span>` : ''}
+              ${pa.score != null ? `<span class="badge">${pa.score}/100</span>` : ''}
               <span class="badge">${pa.html_checks_summary?.word_count || 0} słów</span>
               ${(pa.html_checks_summary?.schema_types || []).length ? `<span class="badge">schema: ${esc((pa.html_checks_summary.schema_types||[]).slice(0,3).join(', '))}</span>` : ''}
             </div>
@@ -957,209 +752,63 @@ function renderPagesList(pages) {
   `;
 }
 
-const UI_GROUP_ORDER_CLIENT = ['technical', 'performance', 'onpage', 'eeat', 'patents', 'ai_aeo'];
-const UI_GROUP_LABELS_CLIENT = {
-  technical: 'Techniczne SEO',
-  performance: 'Wydajność',
-  onpage: 'On-page',
-  eeat: 'E-E-A-T',
-  patents: 'Patenty Google',
-  ai_aeo: 'AI / AEO'
-};
-const UI_GROUP_WEIGHTS_CLIENT = {
-  technical: 20,
-  performance: 10,
-  onpage: 10,
-  eeat: 25,
-  patents: 15,
-  ai_aeo: 20
-};
-const SCORE_VALUE_MAP_CLIENT = {0: 0, 1: 0.35, 2: 1};
-
-let currentScope = 'all';
 let currentCategory = 'all';
-let bpVariant = 'web'; // 'web' (z internetem) | 'training' (tylko dane treningowe) — przełącznik sekcji "Jak Cię widzą LLM-y"
+let bpVariant = 'training'; // 'training' (czy Cię znają) | 'web' (czy Cię polecają)
 let heroRadarChart = null;
 
-function groupOrder(r) {
-  return r?.meta?.group_order || UI_GROUP_ORDER_CLIENT;
-}
+const groupOrder = r => r.meta.group_order;
+const groupLabel = (r, group) => r.meta.group_labels[group] || group;
 
-function groupLabel(r, group) {
-  return r?.meta?.group_labels?.[group] || UI_GROUP_LABELS_CLIENT[group] || group;
-}
-
-function groupWeight(r, group) {
-  return r?.meta?.group_weights?.[group] || UI_GROUP_WEIGHTS_CLIENT[group] || 10;
-}
-
-function scoreValue(r, score) {
-  const map = r?.meta?.score_value_map || SCORE_VALUE_MAP_CLIENT;
-  const key = String(Number(score || 0));
-  return Number(map[key] ?? map[Number(score || 0)] ?? 0);
-}
-
-function scoreStatusFromValue(score) {
-  if (score >= 1.75) return 'ok';
-  if (score >= 0.75) return 'partial';
-  return 'missing';
+function scoreState(r) {
+  return {overall: r.scores.overall, groups: groupOrder(r).map(id => ({id, label: groupLabel(r, id), score: r.scores.category[id]}))};
 }
 
 function statusSymbol(status) {
-  if (status === 'ok') return '✓';
-  if (status === 'partial') return '!';
-  return '✕';
+  return {ok: '✓', partial: '!', missing: '✕', info: 'i'}[status] || '?';
 }
 
 function statusLabel(status) {
-  return {ok: 'OK', partial: 'Częściowo', missing: 'Brak'}[status] || status;
+  return {ok: 'OK', partial: 'Częściowo', missing: 'Brak', info: 'Informacyjnie'}[status] || 'Nie sprawdzono';
 }
 
-// Nazwa czynnika zależna od wyniku: jeśli audyt nie zaliczony (missing) — pokaż wariant z błędem
-// wskazanym w nazwie (np. "Brak pliku llms.txt"); w przeciwnym razie nazwa "zaliczona".
+const isProblem = status => status === 'missing' || status === 'partial';
+
+// Nazwa czynnika zależy od wyniku: przy braku pokazujemy wariant, który nazywa błąd.
 function factorDisplayLabel(factor, status) {
-  if (!factor) return '';
-  if (status === 'missing' && factor.label_fail) return factor.label_fail;
-  return factor.label || '';
+  if (status === 'missing') return factor.label_fail;
+  return status === 'partial' ? factor.label + ': częściowo' : factor.label;
 }
 
-function scopedObservations(factor, scope) {
-  const observations = factor?.observations || [];
-  if (scope === 'all') return observations;
-  return observations.filter(obs => obs.url === scope || obs.scope === 'domain');
+const factorView = factor => ({factor, status: factor.status, observations: factor.observations || []});
+
+function getGroupFactorViews(r, group) {
+  return r.factor_index.filter(f => f.group === group).map(factorView)
+    .sort((a, b) => b.factor.priority - a.factor.priority || a.factor.label.localeCompare(b.factor.label, 'pl'));
 }
 
-function computeScopeState(r, scope) {
-  const totals = {};
-  const scoped = [];
-  groupOrder(r).forEach(group => { totals[group] = {val: 0, max: 0, count: 0}; });
-
-  (r.factor_index || []).forEach(factor => {
-    const group = factor.group;
-    if (!totals[group]) return;
-    const obs = scopedObservations(factor, scope);
-    if (!obs.length) return;
-    const impact = Number(factor.impact || 2);
-    obs.forEach(item => {
-      totals[group].val += scoreValue(r, item.score) * impact;
-      totals[group].max += impact;
-      totals[group].count += 1;
-      scoped.push({...item, _factor_id: factor.id, _group: group});
-    });
-  });
-
-  const groups = groupOrder(r).map(group => {
-    const t = totals[group] || {val: 0, max: 0, count: 0};
-    const score = t.max ? Math.round((t.val / t.max) * 100) : null;
-    return {id: group, label: groupLabel(r, group), score, count: t.count};
-  });
-  let weightedTotal = 0;
-  let weightTotal = 0;
-  groups.forEach(group => {
-    if (group.score === null) return;
-    const weight = groupWeight(r, group.id);
-    weightedTotal += group.score * weight;
-    weightTotal += weight;
-  });
-  const overall = weightTotal ? Math.round(weightedTotal / weightTotal) : 0;
-  return {overall, raw_overall: overall, groups};
+function getTopActions(r) {
+  return (r.top_issues || []).map(id => r.factor_index.find(f => f.id === id)).filter(Boolean).map(factorView);
 }
 
-// Factors wykluczone z top-5 priorytetów — kosmetyczne lub trywialne, nie powinny
-// wyświetlać się jako "najpilniejsze akcje" nawet jeśli wykryto mass-failure.
-const TRIVIAL_TOP_ACTIONS_BLOCKLIST = new Set([
-  'image_alt_coverage',
-  'viewport_meta',
-  'lang_attribute',
-  'og_tags',
-  'response_size_ok',
-  'semantic_html5_tags',
-  'fcp_mobile_ok',
-  'compression_enabled',
-  'hreflang_used',
-  'hsts_enabled',
-]);
-
-function scopedFactorView(factor, scope) {
-  const obs = scopedObservations(factor, scope);
-  if (!obs.length) return null;
-  const scores = obs.map(o => Number(o.score || 0));
-  const worst = Math.min(...scores);
-  const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
-  const status = scoreStatusFromValue(worst);
-  const affected = obs.filter(o => Number(o.score || 0) < 2);
-  // Wpływ silnie premiuje czynniki o wysokim impact; effort jako delikatny mnożnik;
-  // affected.length nie podnosi priorytetu (inaczej trywialne mass-issues wygrywają).
-  const impact = Number(factor.impact || 2);
-  const effort = Math.max(Number(factor.effort || 1), 1);
-  const priority = (2 - worst) * impact * impact / effort;
-  return {factor, observations: obs, affected, worst, avg, status, priority};
-}
-
-function getGroupFactorViews(r, group, scope) {
-  return (r.factor_index || [])
-    .filter(factor => factor.group === group)
-    .map(factor => scopedFactorView(factor, scope))
-    .filter(Boolean)
-    .sort((a, b) => {
-      if (a.status === 'ok' && b.status !== 'ok') return 1;
-      if (a.status !== 'ok' && b.status === 'ok') return -1;
-      if (b.priority !== a.priority) return b.priority - a.priority;
-      if (b.affected.length !== a.affected.length) return b.affected.length - a.affected.length;
-      return a.factor.label.localeCompare(b.factor.label, 'pl');
-    });
-}
-
-function getTopActionsForScope(r, scope, limit = 5) {
-  return (r.factor_index || [])
-    .map(factor => scopedFactorView(factor, scope))
-    .filter(view => view && view.affected.length)
-    .filter(view => !TRIVIAL_TOP_ACTIONS_BLOCKLIST.has(view.factor.id))
-    .filter(view => Number(view.factor.impact || 2) >= 2)
-    .sort((a, b) => {
-      if (b.priority !== a.priority) return b.priority - a.priority;
-      const impactDiff = Number(b.factor.impact || 2) - Number(a.factor.impact || 2);
-      if (impactDiff !== 0) return impactDiff;
-      return a.factor.label.localeCompare(b.factor.label, 'pl');
-    })
-    .slice(0, limit);
-}
-
-function pageTypeChips(view) {
-  const factor = view.factor;
-  const types = Array.from(new Set(view.observations.map(o => o.page_type_label || o.page_type).filter(Boolean))).slice(0, 4);
-  const chips = types.map(t => `<span class="ui-chip">${esc(t)}</span>`);
-  if (factor.group === 'patents') chips.unshift('<span class="ui-chip patent">patent</span>');
-  if (factor.group === 'schema') chips.unshift('<span class="ui-chip schema">schema</span>');
-  return chips.join('');
-}
-
+// Serwer układa obserwacje od najgorszej, więc pierwsza najlepiej opisuje problem.
 function firstUsefulNote(view) {
-  const note = view.affected.find(o => o.note)?.note || view.observations.find(o => o.note)?.note || '';
-  return note || (view.factor.is_domain ? 'Wynik dotyczy konfiguracji całej domeny.' : 'Brak dodatkowej obserwacji tekstowej.');
+  return view.observations.find(o => o.note)?.note || '';
 }
 
 function renderResult(r) {
   currentResult = r;
-  currentMode = PRO_UNLOCKED ? 'sales' : 'lead';
-  currentScope = 'all';
+  currentMode = isPro ? 'sales' : 'lead';
   currentCategory = 'all';
+  if (r.unlock) store.set('kopernik_unlock', {...store.get('kopernik_unlock', {}), [domainKey(r)]: r.unlock});
 
-  const initialState = computeScopeState(r, currentScope);
+  const initialState = scoreState(r);
+  document.getElementById('modeToggleNav').classList.toggle('hidden', !isPro);
+  document.querySelectorAll('#modeToggleNav button').forEach(b => b.classList.toggle('active', b.dataset.mode === currentMode));
 
-  if (PRO_UNLOCKED) {
-    document.getElementById('modeToggleNav').classList.remove('hidden');
-    document.querySelectorAll('#modeToggleNav button').forEach(b => b.classList.toggle('active', b.dataset.mode === currentMode));
-  } else {
-    document.getElementById('modeToggleNav').classList.add('hidden');
-  }
-
-  const overall = initialState.overall;
   document.getElementById('heroScoreContainer').innerHTML = renderHeroRadarShell();
   document.getElementById('heroScoreContainer').style.display = 'flex';
   document.getElementById('auditForm').style.display = 'none';
-  let domainLabel = '';
-  try { domainLabel = new URL(r.url).hostname.replace(/^www\./, ''); } catch(e) { domainLabel = r.url || ''; }
+  const domainLabel = domainKey(r);
   const heroH1 = document.querySelector('.hero h1');
   const heroLede = document.querySelector('.hero .lede');
   if (heroH1) heroH1.innerHTML = `Wyniki audytu AI SEO dla <em>${esc(domainLabel)}</em>`;
@@ -1185,18 +834,6 @@ function renderHeroRadarShell() {
   `;
 }
 
-// Rozjaśnia/przyciemnia kolor hex o zadany procent (-1..1). Dla wartości nie-hex zwraca bez zmian.
-function shadeColor(color, pct) {
-  if (typeof color !== 'string' || color.charAt(0) !== '#') return color;
-  let h = color.slice(1);
-  if (h.length === 3) h = h.split('').map(c => c + c).join('');
-  const r = parseInt(h.slice(0, 2), 16);
-  const g = parseInt(h.slice(2, 4), 16);
-  const b = parseInt(h.slice(4, 6), 16);
-  const adj = c => Math.max(0, Math.min(255, Math.round(c + 255 * pct)));
-  return `rgb(${adj(r)},${adj(g)},${adj(b)})`;
-}
-
 function drawHeroRadar(groups, overall) {
   setTimeout(() => {
     const canvas = document.getElementById('heroRadarChart');
@@ -1205,16 +842,17 @@ function drawHeroRadar(groups, overall) {
       heroRadarChart.destroy();
       heroRadarChart = null;
     }
-    let chartGroups = groupOrder(currentResult).map(id => groups.find(g => g.id === id) || {id, label: groupLabel(currentResult, id), score: 0});
+    let chartGroups = groupOrder(currentResult).map(id => groups.find(g => g.id === id) || {id, label: groupLabel(currentResult, id), score: null});
     // Sortuj od najlepszego do najgorszego wyniku (null traktujemy jako najgorszy).
     chartGroups = chartGroups.slice().sort((a, b) => (b.score === null ? -1 : b.score) - (a.score === null ? -1 : a.score));
     const labels = chartGroups.map(g => {
       if (g.id === 'ai_aeo') return ['AI', 'AEO'];
-      if (g.id === 'patents') return ['Patenty', 'Google'];
+      if (g.id === 'topical') return ['Topical', 'authority'];
       if (g.id === 'technical') return ['Techniczne', 'SEO'];
       return [g.label];
     });
     const data = chartGroups.map(g => g.score === null ? 0 : g.score);
+    const shown = chartGroups.map(g => g.score === null ? '–' : String(g.score));
     // Kolor pierścienia zależny od wyniku kategorii (90+ zielony, 75-89 żółty, <75 czerwony).
     const barColors = chartGroups.map(g => scoreColor(g.score));
     const overallColor = scoreColor(overall);
@@ -1375,7 +1013,7 @@ function drawHeroRadar(groups, overall) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.font = `700 ${Math.round(satR * 0.62)}px 'Inter', sans-serif`;
-        ctx.fillText(String(val), sx, sy);
+        ctx.fillText(shown[i], sx, sy);
 
         // etykieta pod satelitą
         ctx.fillStyle = 'rgba(255,255,255,0.9)';
@@ -1435,14 +1073,6 @@ function scoreColor(score) {
   return '#ff6b6b';
 }
 
-// Hex → rgba (do półprzezroczystego wypełnienia wykresu w kolorze wyniku).
-function hexToRgba(hex, alpha) {
-  const m = (hex || '').replace('#', '').match(/.{2}/g);
-  if (!m || m.length < 3) return `rgba(237,217,113,${alpha})`;
-  const [r, g, b] = m.map(x => parseInt(x, 16));
-  return `rgba(${r},${g},${b},${alpha})`;
-}
-
 function exportBarHtml() {
   // Eksport raportu dostępny wyłącznie w trybie SEO.
   if (currentMode !== 'seo') return '';
@@ -1455,15 +1085,10 @@ function exportBarHtml() {
     </div>`;
 }
 
-// Link do udostępnienia raportu — przywołuje zapisany raport tej domeny (?d=domena).
-// Jeśli udostępniający ma raport odblokowany (tryb sales/PRO albo domena odblokowana),
-// link dostaje unlocked=1 — odbiorca NIE jest ponownie proszony o e-mail.
+// Link do raportu tej domeny. Kto ma pełny dostęp, udostępnia pełny raport (podpis wydał serwer).
 function shareUrlFor(r) {
-  const d = domainKey(r);
-  if (!d) return location.href;
-  let u = location.origin + location.pathname + '?d=' + encodeURIComponent(d);
-  if (PRO_UNLOCKED || currentMode === 'sales' || isDomainUnlocked(d)) u += '&unlocked=1';
-  return u;
+  const key = r.unlock ? '&t=' + encodeURIComponent(r.unlock) : '';
+  return location.origin + location.pathname + '?d=' + encodeURIComponent(domainKey(r)) + key;
 }
 
 function shareBarHtml(r) {
@@ -1472,14 +1097,14 @@ function shareBarHtml(r) {
   return `
     <div class="share-bar no-print">
       <span class="share-label">Raport dla <b>${esc(d)}</b></span>
-      <button type="button" class="share-btn" data-share="copy" data-url="${esc(shareUrlFor(r))}">🔗 Kopiuj link do raportu</button>
+      <button type="button" class="share-btn" data-share="copy" data-url="${esc(shareUrlFor(r))}">Kopiuj link do raportu</button>
     </div>`;
 }
 
 function renderAuditShell(r) {
-  const state = computeScopeState(r, currentScope);
+  const state = scoreState(r);
   const groups = groupOrder(r);
-  const gated = currentMode === 'lead' && !isDomainUnlocked(domainKey(r));
+  const gated = isGated(r);
 
   // Widok pojedynczej kategorii błędów: TYLKO ta kategoria. Bez diagnozy, percepcji marki
   // i priorytetów — te elementy żyją wyłącznie na zakładce "Podsumowanie".
@@ -1501,18 +1126,9 @@ function renderAuditShell(r) {
 
   // Widok "Podsumowanie" (pierwsza strona): u góry diagnoza + "jak Cię widzą LLM-y",
   // poniżej pasek kategorii błędów do wyboru, a dalej priorytety i dodatki.
-  const extrasHtml = renderExtras(r);
   const belowBar = gated
-    ? `
-      ${renderLeadGate(r, state)}
-      <div class="locked-wrap">
-        <div class="locked-content" aria-hidden="true">
-          ${renderPriority(r)}
-          ${extrasHtml}
-        </div>
-      </div>
-    `
-    : `${renderPriority(r)}${extrasHtml}`;
+    ? `${renderPriority(r)}${renderLeadGate(r)}${renderLocked(4)}`
+    : `${renderPriority(r)}${renderExtras(r)}`;
   return `
     <div class="report" id="auditRoot">
       ${shareBarHtml(r)}
@@ -1525,19 +1141,40 @@ function renderAuditShell(r) {
   `;
 }
 
-function renderLeadGate(r, state) {
+// Ukrytych wyników nie ma w przeglądarce. Rozmyte wiersze to wypełniacz bez danych.
+function renderLocked(rows) {
+  const row = `
+    <div class="factor-item"><div class="factor-summary">
+      <span class="factor-status missing">✕</span>
+      <div><div class="factor-label">Kolejny punkt pełnego raportu</div>
+        <div class="factor-sub"><span class="ui-chip">Podstrona</span><span class="meta-stat">Wpływ ${signalBars(3)}</span><span class="meta-stat">Trudność ${signalBars(1)}</span></div></div>
+      <span class="factor-chev">Detal</span>
+    </div></div>`;
+  return `<div class="locked-wrap"><div class="locked-content" aria-hidden="true">${row.repeat(rows)}</div></div>`;
+}
+
+const plural = (n, one, few, many) =>
+  `${n} ${n === 1 ? one : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? few : many}`;
+
+function renderLeadGate(r) {
+  const groups = Object.values(r.locked?.groups || {});
+  const issues = groups.reduce((sum, g) => sum + g.issues, 0);
+  const gaps = r.locked?.content_gaps || 0, questions = r.fan_out?.total || 0;
+  const parts = [issues ? plural(issues, 'kolejny problem', 'kolejne problemy', 'kolejnych problemów') : '',
+    questions ? plural(questions, 'pytanie kupujących', 'pytania kupujących', 'pytań kupujących') : '',
+    gaps ? plural(gaps, 'temat do dopisania', 'tematy do dopisania', 'tematów do dopisania') : ''].filter(Boolean);
   return `
     <div class="lead-banner">
       <div class="locked-card">
         <div class="eyebrow" style="margin-bottom:10px;">Pełny raport</div>
-        <h3>Chcesz zobaczyć wszystkie wyniki?</h3>
-        <p>Wynik ogólny i 5 najważniejszych akcji widzisz powyżej. Zostaw e-mail, a natychmiast odblokujesz pełną listę wszystkich kategorii, luk treści i analiz.</p>
+        <h3>To tylko część wyników</h3>
+        <p>${parts.length ? `W pełnym raporcie czeka jeszcze: ${esc(parts.join(', '))}.` : 'Pełny raport pokazuje wszystkie sprawdzone elementy.'} Przy każdym punkcie piszemy, której podstrony dotyczy i jak go naprawić.</p>
         <form id="leadForm" autocomplete="on">
-          <input type="email" id="leadEmail" placeholder="twoj@email.pl" required>
-          <button type="submit" class="btn">Odblokuj raport</button>
+          <input type="email" id="leadEmail" placeholder="twoj@email.pl" aria-label="Adres e-mail" required>
+          <button type="submit" class="btn">Wyślij mi raport</button>
         </form>
-        <div class="lock-error" id="leadError"></div>
-        <div class="lock-hint">Bez spamu. Dostęp natychmiastowy, bez oczekiwania.</div>
+        <div class="lock-error" id="leadError" role="alert"></div>
+        <div class="lock-hint">Link do pełnego raportu przyjdzie na ten adres.</div>
       </div>
     </div>
   `;
@@ -1573,15 +1210,8 @@ function renderCategorySwitcher(r, state) {
 function renderOverview(r) {
   const ov = r.overview;
   if (!ov || (!ov.headline && !ov.summary && !(ov.priorities && ov.priorities.length))) return '';
-  const biz = isBizMode(currentMode);
-  // W trybie biznesowym/sprzedażowym używamy prostszych wariantów sprzedażowych (fallback do diagnostycznych).
-  const headline = biz ? (ov.headline_sales || ov.headline) : (ov.headline || '');
-  const summary = biz ? (ov.summary_sales || ov.summary) : (ov.summary || '');
-  const priorities = (ov.priorities || []).slice(0, 5).map(p => ({
-    title: biz ? (p.title_sales || p.title || '') : (p.title || ''),
-    rationale: biz ? (p.rationale_sales || p.rationale || '') : (p.rationale || ''),
-    outcome: biz ? (p.outcome_sales || p.outcome || '') : (p.outcome || ''),
-  }));
+  const {headline, summary} = ov;
+  const priorities = ov.priorities || [];
   return `
     <section class="overview">
       <div class="overview-left">
@@ -1593,7 +1223,7 @@ function renderOverview(r) {
       ${priorities.length ? `
         <div class="overview-right">
           <div class="overview-prio-head">Największe problemy</div>
-          <div class="overview-scope-note">Diagnoza dotyczy audytowanych podstron — „brak" oznacza, że nie znaleźliśmy danego elementu na sprawdzanych stronach, a nie że nie istnieje w całym serwisie.</div>
+          <div class="overview-scope-note">Sprawdzamy próbkę podstron. „Brak” oznacza, że nie znaleźliśmy czegoś na nich, a nie w całym serwisie.</div>
           <ol class="overview-prio-list">
             ${priorities.map(p => `
               <li class="overview-prio-item">
@@ -1605,72 +1235,6 @@ function renderOverview(r) {
           </ol>
         </div>
       ` : ''}
-    </section>
-  `;
-}
-
-// Sekcja "Widoczność w AI Overviews" — zasilana danymi Senuto (r.senuto_aio).
-// Dane pochodzą z konektora Senuto (MCP); jeśli brak bloku, sekcja się nie renderuje.
-function renderSenutoAio(r) {
-  const a = r.senuto_aio;
-  if (!a) return '';
-  const fmt = n => (n == null ? '—' : Number(n).toLocaleString('pl-PL'));
-  const dist = a.aio_distribution || {};
-  const t3 = Number(dist.top3 || 0), t10 = Number(dist.top10 || 0), t50 = Number(dist.top50 || 0);
-  // Rozbijamy na rozłączne przedziały: 1–3, 4–10, 11–50.
-  const seg3 = t3, seg10 = Math.max(t10 - t3, 0), seg50 = Math.max(t50 - t10, 0);
-  const tot = seg3 + seg10 + seg50;
-  const pct = v => tot > 0 ? (v / tot * 100) : 0;
-  const bar = tot > 0 ? `
-    <div class="aio-bar">
-      ${seg3 ? `<span class="b3" style="flex:${seg3}">${seg3}</span>` : ''}
-      ${seg10 ? `<span class="b10" style="flex:${seg10}">${seg10}</span>` : ''}
-      ${seg50 ? `<span class="b50" style="flex:${seg50}">${seg50}</span>` : ''}
-    </div>
-    <div class="aio-legend">
-      <span><i class="b3" style="background:#16a34a"></i>TOP 3 — ${seg3} (${pct(seg3).toFixed(0)}%)</span>
-      <span><i class="b10" style="background:#5b8def"></i>4–10 — ${seg10} (${pct(seg10).toFixed(0)}%)</span>
-      <span><i class="b50" style="background:#9aa3b0"></i>11–50 — ${seg50} (${pct(seg50).toFixed(0)}%)</span>
-    </div>` : '';
-
-  const avgTile = (a.avg_position != null) ? `
-    <div class="aio-tile">
-      <div class="num">${esc(String(a.avg_position))}</div>
-      <div class="lbl">Średnia pozycja w AIO</div>
-      <div class="hint">wartość Senuto</div>
-    </div>` : '';
-
-  const visPct = (a.aio_visibility_percent != null)
-    ? `<div class="aio-tile"><div class="num">${esc(String(a.aio_visibility_percent))}%</div><div class="lbl">Udział AIO w widoczności</div><div class="hint">segment ai_overview</div></div>`
-    : '';
-
-  const src = `Senuto${a.country ? ' · ' + esc(a.country) : ''}${a.fetched_at ? ' · ' + esc(a.fetched_at) : ''}`;
-  const avgNote = (a.avg_position == null)
-    ? `<div class="aio-note">Średnia pozycja w AIO jako pojedyncza wartość pochodzi z modułu API Senuto „Widoczność w AI”. Do czasu jego włączenia rozkład TOP 3 / 4–10 / 11–50 powyżej oddaje, jak wysoko domena plasuje się na zapytaniach z AI Overview.</div>`
-    : '';
-
-  return `
-    <section class="aio-sec">
-      <div class="aio-head">
-        <h3>Widoczność w AI Overviews</h3>
-        <span class="aio-src">${src}</span>
-      </div>
-      <div class="aio-tiles">
-        <div class="aio-tile">
-          <div class="num">${fmt(a.aio_keywords)}</div>
-          <div class="lbl">Frazy z AI Overview</div>
-          <div class="hint">AIO obecne w SERP</div>
-        </div>
-        <div class="aio-tile">
-          <div class="num">${fmt(a.aio_visible_keywords)}</div>
-          <div class="lbl">Frazy cytowane w AIO</div>
-          <div class="hint">domena widoczna w AI Overview</div>
-        </div>
-        ${visPct}
-        ${avgTile}
-      </div>
-      ${tot > 0 ? `<div class="aio-dist"><div class="dist-title">Rozkład pozycji na zapytaniach z AIO</div>${bar}</div>` : ''}
-      ${avgNote}
     </section>
   `;
 }
@@ -1724,13 +1288,13 @@ function renderAioDiagnosis(r) {
 }
 
 function renderPriority(r) {
-  const actions = getTopActionsForScope(r, currentScope, 5);
+  const actions = getTopActions(r);
   if (!actions.length) return '';
   return `
     <section class="priority">
       <div class="priority-head">
         <h2>Najpilniejsze akcje</h2>
-        <span class="count">${actions.length} z ${(r.factor_index || []).length} czynników</span>
+        
       </div>
       <div class="priority-list">
         ${actions.map(view => renderPriorityItem(r, view)).join('')}
@@ -1743,10 +1307,6 @@ function renderPriorityItem(r, view) {
   const f = view.factor;
   const detail = f.detail || {};
   const note = firstUsefulNote(view);
-  const clientExp = r.client_mode?.client_factor_explanations?.[f.id] || '';
-  const whyText = (isBizMode(currentMode) && clientExp) ? clientExp : (detail.why || 'Wpływa na jakość, czytelność lub dostępność treści dla AI.');
-  const whatText = detail.what || note || 'Brak opisu czynnika.';
-  const fixText = detail.how_to_fix || 'Popraw ten element na wskazanych URL-ach i uruchom audyt ponownie.';
   return `
     <details class="priority-item">
       <summary>
@@ -1763,16 +1323,16 @@ function renderPriorityItem(r, view) {
       </summary>
       <div class="priority-body">
         <div class="pb-card what">
-          <h4>Co to</h4>
-          <p>${esc(whatText)}</p>
+          <h4>Stan u Ciebie</h4>
+          <p>${esc(note || detail.what)}</p>
         </div>
         <div class="pb-card why">
           <h4>Dlaczego to ważne</h4>
-          <p>${esc(whyText)}</p>
+          <p>${esc(detail.why)}</p>
         </div>
         <div class="pb-card fix">
           <h4>Jak naprawić</h4>
-          <p>${esc(fixText)}</p>
+          <p>${esc(detail.how_to_fix)}</p>
         </div>
       </div>
     </details>
@@ -1788,8 +1348,9 @@ function categoryParts(r, groupId, num, state) {
   const groupState = state.groups.find(g => g.id === groupId) || {score: null};
   const score = groupState.score;
   const tone = scoreToneClass(score);
-  const views = getGroupFactorViews(r, groupId, currentScope);
-  const active = views.filter(v => v.status !== 'ok');
+  const views = getGroupFactorViews(r, groupId);
+  const active = views.filter(v => isProblem(v.status));
+  const other = views.filter(v => v.status === 'info' || v.status === 'unknown');
   const ok = views.filter(v => v.status === 'ok');
   const label = groupLabel(r, groupId);
   const blurb = CAT_BLURBS[groupId] || '';
@@ -1809,21 +1370,25 @@ function categoryParts(r, groupId, num, state) {
     ${blurb ? `<p class="cat-blurb">${esc(blurb)}</p>` : ''}
   `;
 
-  const empty = !views.length;
+  const empty = !views.length && !isGated(r);
   const freeBody = empty
-    ? `<div class="cat-empty">Brak aplikowalnych czynników dla wybranego URL-a.</div>`
+    ? `<div class="cat-empty">W tej kategorii nie było czego sprawdzić na wybranych podstronach.</div>`
     : (active.length
         ? activeTop.map(view => renderFactorItem(r, view)).join('')
-        : '<div class="cat-empty">Wszystko OK w tej kategorii — zero problemów.</div>');
+        : '<div class="cat-empty">Nie znaleźliśmy tu problemów.</div>');
 
   const restActiveHtml = activeRest.length ? activeRest.map(view => renderFactorItem(r, view)).join('') : '';
-  const okHtml = ok.length ? `
+  const okHtml = (ok.length ? `
     <details class="ok-fold">
-      <summary>${ok.length} czynników OK · pokaż listę</summary>
+      <summary>${plural(ok.length, 'element', 'elementy', 'elementów')} bez zastrzeżeń · pokaż listę</summary>
       <div class="ok-fold-grid">
         ${ok.map(v => `<div class="ok-fold-item">${esc(v.factor.label)}</div>`).join('')}
       </div>
-    </details>` : '';
+    </details>` : '') + (other.length ? `
+    <details class="ok-fold">
+      <summary>Informacyjne i niesprawdzone (${other.length})</summary>
+      <div>${other.map(view => renderFactorItem(r, view)).join('')}</div>
+    </details>` : '');
 
   return {head, freeBody, activeRest, restActiveHtml, okHtml, empty};
 }
@@ -1845,35 +1410,25 @@ function renderCategory(r, groupId, num, state) {
   `;
 }
 
-// Wariant kategorii dla trybu lead: 5 problemów widocznych, reszta (pozostałe problemy + lista OK)
-// rozmyta za bramką mailową — analogicznie do widoku "Wszystkie".
 function renderCategoryGated(r, groupId, num, state) {
   const p = categoryParts(r, groupId, num, state);
-  const hiddenHtml = `${p.restActiveHtml}${p.okHtml}`;
-  const hasHidden = !!hiddenHtml.trim();
+  const hidden = r.locked?.groups?.[groupId] || {issues: 0, ok: 0};
   return `
     <section class="cat" id="cat-${esc(groupId)}">
       ${p.head}
       ${p.freeBody}
-      ${hasHidden ? `
-        ${renderLeadGate(r, state)}
-        <div class="locked-wrap">
-          <div class="locked-content" aria-hidden="true">
-            ${hiddenHtml}
-          </div>
-        </div>
-      ` : ''}
+      ${hidden.issues + hidden.ok ? renderLeadGate(r) + renderLocked(Math.min(hidden.issues + 1, 5)) : ''}
     </section>
   `;
 }
 
 const CAT_BLURBS = {
-  technical: 'Dostępność dla crawlerów AI (HTTPS, robots.txt, GPTBot/ClaudeBot, llms.txt) + dane strukturalne schema.org dopasowane do typu strony.',
-  performance: 'Core Web Vitals i Lighthouse Performance (mobile) per URL — LCP, CLS, TBT, FCP.',
-  onpage: 'Czytelne tytuły, meta, struktura nagłówków — fundament rozumienia treści przez LLM.',
-  eeat: 'Doświadczenie, ekspertyza, autorytatywność, wiarygodność — sygnały jakości E-E-A-T.',
-  patents: 'Hipotezy audytowe wyprowadzone z bazy patentów Google — sprawdzalne sygnały, nie deklaracja czynników rankingowych.',
-  ai_aeo: 'Ekstraktywność dla RAG, fan-out zapytań, gotowość treści na cytowanie w AI Overviews i Perplexity.'
+  technical: 'Czy wyszukiwarki AI mogą wejść na stronę, odczytać treść bez JavaScriptu i rozpoznać firmę w danych strukturalnych.',
+  performance: 'Szybkość strony głównej i jednej strony oferty na telefonie oraz czas odpowiedzi serwera.',
+  onpage: 'Czy każda podstrona jasno mówi, o czym jest, co oferujesz, komu i za ile.',
+  eeat: 'Doświadczenie, ekspertyza, autorytet i zaufanie. Na artykule szukamy autora i źródeł, na stronie oferty dowodów, na stronie firmy ludzi i faktów.',
+  topical: 'Czy treści tworzą klastry wokół tematów, w których chcesz być znany, i czy wspierają ofertę.',
+  ai_aeo: 'Czy fragmenty strony da się wyjąć i zacytować w odpowiedzi ChatGPT, Perplexity lub AI Overviews.'
 };
 
 function signalBars(value) {
@@ -1894,11 +1449,6 @@ function summaryPageTypeChip(view) {
 function renderFactorItem(r, view) {
   const factor = view.factor;
   const detail = factor.detail || {};
-  const note = firstUsefulNote(view);
-  const clientExp = r.client_mode?.client_factor_explanations?.[factor.id] || '';
-  const patentLinks = (factor.patent_ref || '').split(',').map(s => s.trim()).filter(Boolean).map(id => {
-    return `<a href="https://patents.google.com/patent/${encodeURIComponent(id)}/en" target="_blank" rel="noopener">${esc(id)}</a>`;
-  }).join(', ');
 
   return `
     <details class="factor-item">
@@ -1918,33 +1468,27 @@ function renderFactorItem(r, view) {
         <div class="factor-context">
           <div class="factor-context-card what">
             <h4>Co to</h4>
-            <p>${esc(detail.what || note || 'Brak opisu czynnika.')}</p>
+            <p>${esc(detail.what)}</p>
           </div>
           <div class="factor-context-card why">
             <h4>Dlaczego ważne dla AI SEO</h4>
-            <p>${esc(isBizMode(currentMode) && clientExp ? clientExp : (detail.why || 'Wpływa na jakość, czytelność lub dostępność treści dla AI.'))}</p>
-            ${factor.group === 'patents' && patentLinks ? `<p style="margin-top:8px;color:var(--muted);font-size:0.82rem">Źródła: ${patentLinks}.</p>` : ''}
+            <p>${esc(detail.why)}</p>
           </div>
         </div>
         <div>
           <h4>Stan u Ciebie</h4>
           <div class="obs-list">
-            ${view.observations.map(obs => {
-              const hasNote = !!obs.note;
-              const fallback = obs.scope === 'domain' ? 'Wynik dotyczy konfiguracji całej domeny.' : 'Brak notatki — czynnik bez automatycznego opisu.';
-              const noteText = hasNote ? obs.note : fallback;
-              return `
-              <div class="obs-row ${obs.status}">
-                <div class="obs-status ${obs.status}">${esc(obs.status_label || statusLabel(obs.status))}</div>
-                <div class="obs-url"><span class="obs-url-type">${esc(obs.page_type_label || obs.page_type)}</span>${esc(obs.url)}</div>
-                <div class="obs-note ${hasNote ? '' : 'is-empty'}">${esc(noteText)}</div>
-              </div>
-            `;}).join('')}
+            ${view.observations.map(obs => `
+              <div class="obs-row">
+                <div class="obs-status ${obs.status}">${esc(obs.status_label)}</div>
+                <div class="obs-url"><span class="obs-url-type">${esc(obs.page_type_label)}</span>${esc(obs.url)}</div>
+                <div class="obs-note">${esc(obs.note)}</div>
+              </div>`).join('')}
           </div>
         </div>
         <div>
           <h4>Jak naprawić</h4>
-          <p>${esc(detail.how_to_fix || 'Popraw ten element na wskazanych URL-ach i uruchom audyt ponownie.')}</p>
+          <p>${esc(detail.how_to_fix)}</p>
           ${detail.code_example ? `<pre class="code-example"><code>${esc(detail.code_example)}</code></pre>` : ''}
         </div>
       </div>
@@ -1953,27 +1497,27 @@ function renderFactorItem(r, view) {
 }
 
 function renderExtras(r) {
-  const domainMeta = r.meta?.domain_tech_meta || {};
-  const fanUrl = r.fan_out?.audited_url ? ` · audytowana: ${esc(r.fan_out.audited_url)}` : '';
   return `
     <div class="extras">
       <section class="extra">
         <div class="extra-head"><span class="extra-num">07</span><h2>Luki treści</h2></div>
-        <p class="extra-blurb">Brakujące tematy w zasięgu topical authority — co warto dopisać, by domykać klastry tematyczne. Analiza opiera się na <b>audytowanych podstronach i sitemapie</b> — „brak" oznacza brak na sprawdzanych stronach, nie w całym serwisie.</p>
-        <div class="gap-list">${renderGaps(r, currentMode)}</div>
+        <p class="extra-blurb">Tematy, które warto dopisać, żeby domknąć klastry i wesprzeć sprzedaż. Wnioskujemy je z adresów artykułów i treści sprawdzonych podstron.</p>
+        ${renderClusters(r)}
+        <div class="gap-list">${renderGaps(r)}</div>
       </section>
       <section class="extra">
-        <div class="extra-head"><span class="extra-num">08</span><h2>Fan-out zapytań</h2></div>
-        <p class="extra-blurb">Symulacja pytań użytkowników w ChatGPT/Perplexity${fanUrl} — ile z nich pokrywa treść <b>tej jednej audytowanej podstrony</b>. „Brak" oznacza brak na tej podstronie, nie w całej domenie.</p>
+        <div class="extra-head"><span class="extra-num">08</span><h2>Pytania kupujących</h2></div>
+        <p class="extra-blurb">${r.fan_out?.question ? `Klient pyta: „${esc(r.fan_out.question)}” ` : ''}AI rozbija takie pytanie na kilka mniejszych i do każdego szuka źródła (query fan-out). Sprawdzamy, na ile z nich odpowiada Twoja strona.</p>
         <div class="fan-grid">${renderFanOut(r.fan_out || {})}</div>
       </section>
       <section class="extra">
-        <div class="extra-head"><span class="extra-num">09</span><h2>Techniczne domenowe</h2></div>
-        <p class="extra-blurb">Konfiguracja na poziomie całej domeny — wpływa na każdą podstronę.</p>
-        <div class="factor-grid">${renderDomainTech(r, domainMeta)}</div>
+        <div class="extra-head"><span class="extra-num">09</span><h2>Ustawienia całej domeny</h2></div>
+        <p class="extra-blurb">Te ustawienia działają na każdą podstronę naraz.</p>
+        <div class="factor-grid">${renderDomainTech(r)}</div>
       </section>
       <section class="extra">
-        <div class="extra-head"><span class="extra-num">10</span><h2>Analizowane podstrony</h2></div>
+        <div class="extra-head"><span class="extra-num">10</span><h2>Sprawdzone podstrony</h2></div>
+        <p class="extra-blurb">Próbka dobrana automatycznie: po jednej lub dwie strony każdego typu.</p>
         ${renderPagesList(r.page_audits || [])}
       </section>
     </div>
@@ -1986,55 +1530,33 @@ function renderBrandPerception(r) {
   const gaps = r.brand_gaps || {};
 
   const MODEL_META = {
-    gemini:     { name: 'Gemini',     color: '#4285f4', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Google_Gemini_logo.svg/120px-Google_Gemini_logo.svg.png', sourceLabel: 'dane treningowe', sourceClass: 'train' },
-    perplexity: { name: 'Perplexity', color: '#20b2aa', logo: 'https://upload.wikimedia.org/wikipedia/commons/b/b5/Perplexity_AI_Turquoise_on_White.png', sourceLabel: 'web search', sourceClass: 'web' },
-    chatgpt:    { name: 'ChatGPT',    color: '#10a37f', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/ChatGPT_logo.svg/120px-ChatGPT_logo.svg.png', sourceLabel: 'dane treningowe', sourceClass: 'train' },
+    gemini:     { name: 'Gemini',     logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Google_Gemini_logo.svg/120px-Google_Gemini_logo.svg.png' },
+    perplexity: { name: 'Perplexity', logo: 'https://upload.wikimedia.org/wikipedia/commons/b/b5/Perplexity_AI_Turquoise_on_White.png' },
+    chatgpt:    { name: 'ChatGPT',    logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/ChatGPT_logo.svg/120px-ChatGPT_logo.svg.png' },
   };
-
-  // Czy w ogóle jest sens pokazywać przełącznik — tylko jeśli którykolwiek model
-  // ma realnie dwa różne warianty (Perplexity zawsze ma tylko "web").
-  const hasTrainingVariant = Object.values(bp).some(m => m && m.training && !m.training.not_applicable);
-  const variant = hasTrainingVariant ? bpVariant : 'web';
+  const VERDICTS = {known: ['Zna firmę', 'web'], partial: ['Zna częściowo', 'warn'], wrong: ['Myli się', 'bad'], unknown: ['Nie zna firmy', 'bad']};
+  const variant = bpVariant;
+  const question = Object.values(bp).map(m => m[variant]?.question).find(Boolean) || '';
 
   const cards = Object.entries(MODEL_META).map(([key, meta]) => {
-    const variants = bp[key] || {};
-    const d = variants[variant] || variants.web || {};
-    if (d.not_applicable) {
-      return `<div class="bp-card">
+    const d = bp[key]?.[variant] || {};
+    const header = badge => `
         <div class="bp-card-header">
-          <img class="bp-logo" src="${meta.logo}" alt="${meta.name}" referrerpolicy="no-referrer">
-          <span class="bp-model-name">${meta.name}</span>
-        </div>
-        <div class="bp-unavail">Nie dotyczy — ${esc(d.error || 'brak wariantu bez wyszukiwania.')}</div>
-      </div>`;
-    }
-    if (!d.available) {
-      const err = d.error && d.error.includes('not set') ? 'Klucz API niedostępny.' : (d.error ? esc(d.error.slice(0, 120)) : 'Niedostępny');
-      return `<div class="bp-card">
-        <div class="bp-card-header">
-          <img class="bp-logo" src="${meta.logo}" alt="${meta.name}" referrerpolicy="no-referrer">
-          <span class="bp-model-name">${meta.name}</span>
-        </div>
-        <div class="bp-unavail">${err}</div>
-      </div>`;
-    }
-    const text = d.text || '';
-    const isUnknown = /nie mam informacji|nie wiem|nie znam|brak informacji|nie posiadam/i.test(text);
-    // Źródło dynamiczne — np. ChatGPT z modelem *-search-preview odpowiada z web search.
-    const srcWeb = d.source === 'web_search';
-    const srcClass = srcWeb ? 'web' : (meta.sourceClass || 'train');
-    const srcLabel = srcWeb ? 'web search' : (meta.sourceLabel || 'dane treningowe');
-    const citationsHtml = (d.citations && d.citations.length)
-      ? `<div class="bp-citations"><div class="bp-citations-label">Źródła</div>${d.citations.slice(0,4).map(c => `<a href="${esc(c)}" target="_blank" rel="noopener">${esc(c.replace(/^https?:\/\//, '').slice(0,60))}</a>`).join('')}</div>`
+          <img class="bp-logo" src="${meta.logo}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">
+          <span class="bp-model-name">${meta.name}</span>${badge}
+        </div>`;
+    if (!d.available) return `<div class="bp-card">${header('')}<div class="bp-unavail">${esc(d.error || 'Niedostępny')}</div></div>`;
+    const web = d.source === 'web_search';
+    const verdict = variant === 'training' ? VERDICTS[d.verdict]
+      : d.mentioned ? ['Poleca firmę', 'web'] : d.cited ? ['Cytuje stronę, nie wymienia firmy', 'warn'] : ['Nie wymienia firmy', 'bad'];
+    const citations = (d.citations || []).length
+      ? `<div class="bp-citations"><div class="bp-citations-label">Źródła</div>${d.citations.slice(0, 4).map(c => `<a href="${esc(c)}" target="_blank" rel="noopener">${esc(c.replace(/^https?:\/\//, '').slice(0, 60))}</a>`).join('')}</div>`
       : '';
     return `<div class="bp-card">
-      <div class="bp-card-header">
-        <img class="bp-logo" src="${meta.logo}" alt="${meta.name}" referrerpolicy="no-referrer">
-        <span class="bp-model-name">${meta.name}</span>
-        <span class="bp-source-badge ${srcClass}">${srcLabel}</span>
-      </div>
-      <div class="bp-text ${isUnknown ? 'unknown' : ''}">${renderMd(text)}</div>
-      ${citationsHtml}
+      ${header(`<span class="bp-source-badge ${web ? 'web' : 'train'}">${web ? 'z internetem' : 'z pamięci'}</span>`)}
+      ${verdict ? `<div class="bp-verdict"><span class="bp-source-badge ${verdict[1]}">${verdict[0]}</span></div>` : ''}
+      <div class="bp-text">${renderMd(d.text)}</div>
+      ${citations}
     </div>`;
   }).join('');
 
@@ -2044,15 +1566,9 @@ function renderBrandPerception(r) {
     const score = typeof gaps.ai_brand_score === 'number' ? gaps.ai_brand_score : 0;
     const circ = 2 * Math.PI * 22;
     const offset = circ * (1 - score / 100);
-    const knownBy = Array.isArray(gaps.brand_known_by) ? gaps.brand_known_by : [];
-    const discreps = Array.isArray(gaps.discrepancies) ? gaps.discrepancies : [];
-    const gapList = Array.isArray(gaps.gaps) ? gaps.gaps : [];
+    const gapList = gaps.gaps || [];
     const rec = gaps.recommendation || '';
     const rationale = gaps.score_rationale || '';
-
-    const knownChips = knownBy.length
-      ? knownBy.map(m => `<span class="bp-source-badge ${m === 'perplexity' ? 'web' : 'train'}" style="margin-right:4px">${esc(m)}</span>`).join('')
-      : '<span style="color:var(--muted);font-size:0.82rem">żaden model</span>';
 
     analysisHtml = `<div class="bp-analysis">
       <div class="bp-analysis-head">
@@ -2064,18 +1580,13 @@ function renderBrandPerception(r) {
           <div class="bp-score-val">${score}</div>
         </div>
         <div>
-          <div style="font-size:0.9rem;font-weight:600;margin-bottom:2px">AI Brand Score</div>
+          <div style="font-size:0.9rem;font-weight:600;margin-bottom:2px">Widoczność marki w AI</div>
           <p class="bp-rationale">${esc(rationale)}</p>
         </div>
       </div>
-      <div style="margin-bottom:12px;font-size:0.82rem;color:var(--muted)">Firma rozpoznana przez: ${knownChips}</div>
       <div class="bp-sections">
-        ${discreps.length ? `<div>
-          <div class="bp-section-title">Rozbieżności między modelami</div>
-          <ul class="bp-list">${discreps.map(d => `<li>${esc(d)}</li>`).join('')}</ul>
-        </div>` : ''}
         ${gapList.length ? `<div>
-          <div class="bp-section-title">Luki — czego AI nie wie</div>
+          <div class="bp-section-title">Czego AI nie wie lub co myli</div>
           <ul class="bp-list gaps">${gapList.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
         </div>` : ''}
       </div>
@@ -2088,12 +1599,13 @@ function renderBrandPerception(r) {
       <div class="bp-section-header">
         <div class="extra-eyebrow">Percepcja marki</div>
         <h2 class="bp-section-title-main">Jak Twoją firmę postrzega AI?</h2>
-        <p class="bp-section-blurb">Każdy model odpowiadał bez podpowiadania mu treści strony — to co naprawdę wie z własnego indeksu.</p>
-        ${hasTrainingVariant ? `<div class="bp-variant-toggle" role="group" aria-label="Wariant odpowiedzi">
-          <button type="button" data-bp-variant="web" class="${variant === 'web' ? 'active' : ''}">Z internetem</button>
-          <button type="button" data-bp-variant="training" class="${variant === 'training' ? 'active' : ''}">Tylko dane treningowe</button>
+        <p class="bp-section-blurb">Zapytaliśmy trzy modele. Odpowiedzi są dosłowne i mogą się różnić przy kolejnych próbach, dlatego nie wliczamy ich do wyniku głównego.</p>
+        <div class="bp-variant-toggle" role="group" aria-label="Rodzaj pytania">
+          <button type="button" data-bp-variant="training" class="${variant === 'training' ? 'active' : ''}">Czy Cię znają?</button>
+          <button type="button" data-bp-variant="web" class="${variant === 'web' ? 'active' : ''}">Czy Cię polecają?</button>
         </div>
-        <p class="bp-variant-note">${variant === 'training' ? 'Perplexity nie ma trybu bez wyszukiwania (to model RAG z założenia) — jej karta pokazuje adnotację "nie dotyczy" zamiast treści.' : 'Domyślny widok — modele mają dostęp do wyszukiwania (tam, gdzie to możliwe).'}</p>` : ''}
+        ${question ? `<p class="bp-question">Pytanie: „${esc(question)}”</p>` : ''}
+        <p class="bp-variant-note">${variant === 'training' ? 'Gemini i ChatGPT odpowiadają z pamięci, bez internetu. Perplexity zawsze szuka w sieci.' : 'Pytanie klienta bez nazwy Twojej firmy. Modele mają dostęp do internetu.'}</p>
       </div>
       <div class="bp-grid">${cards}</div>
       ${analysisHtml}
@@ -2126,14 +1638,6 @@ function handleAuditClick(e) {
     refreshAuditView();
     return;
   }
-  const urlBtn = e.target.closest('button[data-scope]');
-  if (urlBtn) {
-    currentScope = urlBtn.dataset.scope;
-    const state = computeScopeState(currentResult, currentScope);
-    drawHeroRadar(state.groups, state.overall);
-    refreshAuditView();
-    return;
-  }
   const bpVariantBtn = e.target.closest('button[data-bp-variant]');
   if (bpVariantBtn) {
     bpVariant = bpVariantBtn.dataset.bpVariant;
@@ -2150,39 +1654,30 @@ results.addEventListener('submit', async (e) => {
   const errEl = document.getElementById('leadError');
   const btn = form.querySelector('button');
   const email = (emailEl.value || '').trim();
-  if (!email || email.indexOf('@') < 1 || email.indexOf('.') < 0) {
-    errEl.textContent = 'Podaj poprawny adres e-mail.';
-    return;
-  }
   errEl.textContent = '';
   btn.disabled = true;
   const originalLabel = btn.textContent;
   btn.textContent = 'Wysyłam...';
   try {
-    const score = currentResult ? computeScopeState(currentResult, 'all').overall : null;
-    const r = await fetch('lead', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({email, url: currentResult?.url || '', score}),
+    const data = await api('lead', {}, {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email, url: currentResult.url}),
     });
-    if (!r.ok) throw new Error('Nie udało się zapisać.');
-    const data = await r.json().catch(() => ({}));
-    // NIE odblokowujemy raportu w przeglądarce — link do pełnego raportu idzie mailem.
+    // Pełny raport otwiera podpisany link z maila, więc adres musi być prawdziwy.
     const card = form.closest('.locked-card');
     if (data.status === 'already_seen') {
       // E-mail już w bazie — prośba o kontakt zamiast kolejnego linku.
       if (card) card.innerHTML = `
-        <div class="eyebrow" style="margin-bottom:10px;">Masz już u nas raport</div>
-        <h3>Ten e-mail jest już w naszej bazie</h3>
-        <p>${esc(data.message || 'Jeśli chcesz pozyskać więcej informacji lub sprawdzić konkurencję, skontaktuj się z nami.')}</p>
-        <p style="margin-top:14px;"><a class="btn" href="mailto:marcin.zielinski@strategiczni.pl?subject=Chc%C4%99%20wi%C4%99cej%20informacji%20o%20AI%20SEO">Skontaktuj się z nami</a></p>
+        <div class="eyebrow" style="margin-bottom:10px;">Kolejna domena</div>
+        <h3>Chcesz sprawdzić więcej?</h3>
+        <p>${esc(data.message)}</p>
+        <p style="margin-top:14px;"><a class="btn" href="https://strategiczni.pl/kontakt" target="_blank" rel="noopener">Skontaktuj się z nami</a></p>
       `;
     } else {
       // Nowy lead — link do pełnego raportu wysłany mailem.
       if (card) card.innerHTML = `
         <div class="eyebrow" style="margin-bottom:10px;">Sprawdź skrzynkę</div>
-        <h3>Wysłaliśmy Ci pełny raport</h3>
-        <p>${esc(data.message || 'Link do pełnego, odblokowanego raportu wysłaliśmy na podany adres e-mail.')} Sprawdź skrzynkę (także folder spam/oferty).</p>
+        <h3>Link jest w drodze</h3>
+        <p>${esc(data.message)} Jeśli go nie widzisz, zajrzyj do folderów Spam i Oferty.</p>
       `;
     }
   } catch (err) {
@@ -2194,14 +1689,14 @@ results.addEventListener('submit', async (e) => {
 
 // ---- Eksport raportu (MD / PDF) — dostępny tylko w trybie SEO ----
 function buildReportModel(r) {
-  const state = computeScopeState(r, 'all');
+  const state = scoreState(r);
   let domain = '';
   try { domain = new URL(r.url).hostname.replace(/^www\./, ''); } catch (e) { domain = r.url || ''; }
   const byScoreDesc = (a, b) => ((b.score == null ? -1 : b.score) - (a.score == null ? -1 : a.score));
   const catScores = (state.groups || []).map(sg => ({ label: sg.label, score: sg.score })).slice().sort(byScoreDesc);
   const categories = groupOrder(r).map(g => {
     const sg = (state.groups || []).find(x => x.id === g) || { score: null };
-    const views = getGroupFactorViews(r, g, 'all');
+    const views = getGroupFactorViews(r, g);
     return {
       label: groupLabel(r, g),
       score: sg.score,
@@ -2214,7 +1709,7 @@ function buildReportModel(r) {
       }))
     };
   }).sort(byScoreDesc);
-  const priorities = getTopActionsForScope(r, 'all', 5).map(v => ({
+  const priorities = getTopActions(r).map(v => ({
     label: factorDisplayLabel(v.factor, v.status) || v.factor.label,
     statusLabel: statusLabel(v.status),
     note: firstUsefulNote(v)
@@ -2357,16 +1852,16 @@ function exportReportPdf() {
 // Mapuje wynik audytu na strukturę audit_data oczekiwaną w Phase 1B skilla oferty,
 // dzięki czemu generator oferty nie musi scrapować klas CSS z HTML.
 function buildOfferPackage(r) {
-  const state = computeScopeState(r, 'all');
+  const state = scoreState(r);
   const scoreById = {};
   (state.groups || []).forEach(sg => { scoreById[sg.id] = sg.score; });
 
   // Obszary, z których zbieramy luki (brak / częściowo) z obserwacjami.
-  const issueGroups = ['eeat', 'onpage', 'patents', 'ai_aeo', 'technical', 'performance'];
+  const issueGroups = ['eeat', 'onpage', 'topical', 'ai_aeo', 'technical', 'performance'];
   const issues = {};
   issueGroups.forEach(g => {
     const missing = [], partial = [];
-    (getGroupFactorViews(r, g, 'all') || []).forEach(v => {
+    (getGroupFactorViews(r, g) || []).forEach(v => {
       const item = {
         label: factorDisplayLabel(v.factor, v.status) || (v.factor && v.factor.label) || '',
         observation: firstUsefulNote(v) || ''
@@ -2389,7 +1884,7 @@ function buildOfferPackage(r) {
 
   return {
     _format: 'kopernik-offer-package',
-    _version: '1.0',
+    _version: '2.0',
     domain: domain,
     url: r.url || '',
     generated_at: new Date().toISOString(),
@@ -2399,7 +1894,7 @@ function buildOfferPackage(r) {
     scores: {
       eeat: scoreById.eeat ?? null,
       onpage: scoreById.onpage ?? null,
-      patents: scoreById.patents ?? null,
+      topical: scoreById.topical ?? null,
       ai_aeo: scoreById.ai_aeo ?? null,
       technical: scoreById.technical ?? null,
       performance: scoreById.performance ?? null
@@ -2416,34 +1911,23 @@ function exportOfferPackage() {
   downloadBlob(`oferta-pakiet-${safeName(pkg.domain)}.json`, 'application/json;charset=utf-8', JSON.stringify(pkg, null, 2));
 }
 
-function applyMode() {
-  if (!currentResult) return;
-  refreshAuditView();
-}
-
-// Otwarcie udostępnionego linku (?d=domena) — przywołuje zapisany raport bezpośrednio.
-(function loadSharedReport() {
-  const params = new URLSearchParams(location.search);
-  const dom = params.get('d') || params.get('report');
-  if (!dom) return;
-  // Link z maila (?unlocked=1) odblokowuje pełny raport dla tej domeny.
-  if (params.get('unlocked') === '1') {
-    try { unlockDomain(dom.replace(/^www\./, '').toLowerCase()); } catch (e) {}
-  }
-  showAuditLoader('Wczytuję udostępniony raport…');
+// Otwarcie linku do raportu: ?d=domena, a z maila także &t=podpis.
+(async function loadSharedReport() {
+  const domain = hostOf(pageParams.get('d') || pageParams.get('report') || '');
+  await proReady;
+  if (!domain) return;
+  const signature = pageParams.get('t') || unlockToken(domain);
+  showAuditLoader('Wczytuję raport…');
   setAuditPct(30);
-  fetch('report?domain=' + encodeURIComponent(dom))
-    .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
-    .then(data => {
-      if (data && data.found && data.result) {
-        setAuditPct(100);
-        if (params.get('unlocked') === '1') { try { unlockDomain(domainKey(data.result)); } catch (e) {} }
-        renderResult(data.result);
-      } else {
-        auditLoaderError('Nie znaleziono zapisanego raportu dla: ' + dom + '. Uruchom audyt, aby go wygenerować.');
-      }
-    })
-    .catch(err => auditLoaderError('Nie udało się wczytać raportu: ' + (err.message || err)));
+  try {
+    const data = await api('report', {domain, t: signature});
+    if (data.found) { renderResult(data.result); return; }
+    urlInput.value = domain;
+    auditFailed(`Nie mamy aktualnego raportu dla ${domain}. Uruchom audyt, potrwa około minuty.`);
+    submitBtn.textContent = 'Uruchom audyt';
+  } catch (err) {
+    auditFailed('Nie udało się wczytać raportu. ' + err.message);
+  }
 })();
 </script>
 </body>

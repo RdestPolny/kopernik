@@ -4,9 +4,9 @@ API v1 provides a stable boundary around the existing audit engine. It supports
 starting an audit, checking its status and retrieving summary, finding and page
 sections separately.
 
-The API currently includes organization-scoped authentication. Durable jobs and
-usage limits are planned for the following implementation phases. It must not be
-offered as an unrestricted commercial API until those controls are in place.
+Authentication is scoped to an organization and jobs are durable when Firestore is
+configured. There is no commercial quota: do not offer the API without agreeing
+limits with the customer.
 
 ## Base URL
 
@@ -70,8 +70,8 @@ Authorization: Bearer kop_live_...
 }
 ```
 
-The endpoint returns `202 Accepted`. When a predefined report exists, its status
-may already be `completed`.
+The endpoint returns `202 Accepted`. Every request starts a new audit
+unless it repeats an `Idempotency-Key`.
 
 ```json
 {
@@ -83,13 +83,13 @@ may already be `completed`.
 }
 ```
 
-An optional `picks` array can select up to five URLs explicitly:
+An optional `picks` array can select up to seven URLs (`MAX_PAGES` minus the homepage,
+which is always audited):
 
 ```json
 {
   "domain": "example.com",
   "picks": [
-    {"url": "https://example.com", "page_type": "homepage"},
     {"url": "https://example.com/services", "page_type": "service"}
   ]
 }
@@ -134,8 +134,9 @@ Authorization: Bearer kop_live_...
 The batch response includes every `audit_id`, URL and current status. Fetch results
 for completed items through the standard summary, findings and pages endpoints.
 
-Job and batch metadata are persisted in Firestore. If an instance disappears, a
-stale job is eligible for automatic retry; API execution is therefore at-least-once.
+Job and batch metadata are persisted in Firestore. If an instance disappears, its
+jobs are reported as `failed` after about four minutes. They are not retried
+automatically, so a failure never causes a second paid run. Send a new request to retry.
 
 ## Retrieve result sections
 
@@ -144,6 +145,14 @@ GET /v1/audits/{audit_id}/summary
 GET /v1/audits/{audit_id}/findings?page=1&page_size=50
 GET /v1/audits/{audit_id}/pages?page=1&page_size=20
 ```
+
+The summary contains `scores`, `overview`, `synthesis`, `domain_technical`, `topical`,
+`fan_out`, `senuto_aio`, `brand_perception` and `brand_gaps`. Score categories are
+`technical`, `performance`, `onpage`, `eeat`, `topical` and `ai_aeo`; a category that
+could not be checked is `null`.
+
+Scoring version `2026-12` replaced `patents` with `topical` and removed `dashboard`
+and `ai_snippet_preview`. Scores are not comparable with earlier versions.
 
 Findings and pages are paginated. `page_size` is limited to 100.
 

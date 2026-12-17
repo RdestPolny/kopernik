@@ -1,9 +1,7 @@
 __pycache__/
 *.pyc
+.pytest_cache/
 .env
 *.json
 !firebase.json
-!fixed_reports/
-!fixed_reports/*.json
-audit_report.html
 .DS_Store

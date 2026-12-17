@@ -30,21 +30,21 @@ Struktura pliku:
 ```jsonc
 {
   "_format": "kopernik-offer-package",
-  "_version": "1.0",
+  "_version": "2.0",
   "domain": "klinika-przyklad.pl",
   "url": "https://www.klinika-przyklad.pl/",
   "generated_at": "2026-06-25T21:07:48Z",
   "overall": 58,
   "homepage_title": "…",
   "scores": {                      // 0–100, do orientacji wewnętrznej (NIE pokazywać w ofercie)
-    "eeat": 42, "onpage": 55, "patents": 60,
+    "eeat": 42, "onpage": 55, "topical": 60,
     "ai_aeo": 38, "technical": 80, "performance": 70
   },
   "issues": {                      // luki z obserwacjami — surowiec dla diagnozy
     "eeat_missing":   [{ "label": "...", "observation": "..." }],
     "eeat_partial":   [ ... ],
     "onpage_missing": [ ... ], "onpage_partial": [ ... ],
-    "patents_missing":[ ... ], "patents_partial":[ ... ],
+    "topical_missing":[ ... ], "topical_partial":[ ... ],
     "ai_aeo_missing": [ ... ], "ai_aeo_partial": [ ... ],
     "technical_missing":[ ... ], "technical_partial":[ ... ],
     "performance_missing":[ ... ], "performance_partial":[ ... ]
@@ -57,13 +57,13 @@ Struktura pliku:
 **Jak używa tego skill oferty (Phase 1B):**
 zamiast parsować HTML, wczytaj ten JSON bezpośrednio do `audit_data`. Klucze
 `scores`/`issues`/`content_gaps`/`fanout_missing` mapują się 1:1.
-Priorytet obszarów w diagnozie: **E-E-A-T → On-page → Patents** (primary),
+Priorytet obszarów w diagnozie: **E-E-A-T → On-page → Topical authority** (primary),
 AI/AEO i Technical tylko jako uzupełnienie strukturalne. **Wyników liczbowych
 nie pokazuj w ofercie** — służą wyłącznie do wyboru argumentów.
 
 > Mapowanie w kodzie: `buildOfferPackage()` w `static/index.html`
 > (sekcja „Eksport »Pakiet do oferty«"). Grupy audytu mają id:
-> `technical, performance, onpage, eeat, patents, ai_aeo`.
+> `technical, performance, onpage, eeat, topical, ai_aeo`.
 
 ---
 
