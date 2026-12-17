@@ -76,4 +76,4 @@ UNLOCK_SECRET = os.getenv("UNLOCK_SECRET", "") or hashlib.sha256(
     f"kopernik-unlock:{LEADS_TOKEN or GEMINI_KEY or 'dev'}".encode()).hexdigest()
 
 API_SCHEMA_VERSION = "1.0"
-SCORING_VERSION = "2026-12"
+SCORING_VERSION = "2026-12.1"
