@@ -3,7 +3,7 @@
 # Link zespołu z tokenem zapisuje w ~/kopernik-link.txt, żeby nie trafił na ekran ani do logów.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-SERVICE=kopernik REGION=europe-west1 TAG=v3
+SERVICE=kopernik REGION=europe-west1 TAG=test
 export CLOUDSDK_CORE_PROJECT="${PROJECT:-gen-lang-client-0426233159}" CLOUDSDK_RUN_REGION=$REGION CLOUDSDK_CORE_DISABLE_PROMPTS=1
 
 config=$(gcloud run services describe $SERVICE --format=json)
