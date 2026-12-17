@@ -19,6 +19,11 @@ def run(url: str, picks: list[dict] | None = None, progress: Progress = lambda p
     site = discover(url)
     progress(15, f"Znalezione adresy: {len(site.found)}. Wybieram po jednej stronie każdego typu…")
     pick(site, picks)
+    # Drugi warunek łapie zapory, które zamiast błędu zwracają stronę z weryfikacją.
+    if len(site.pages) < 3 and (site.unread >= 2 or not picks and len(site.found) >= 10):
+        # Ocena samej strony głównej byłaby zawyżona, bo znikają z niej wymagania dla oferty i artykułów.
+        raise net.TargetError("Serwer tej strony odrzuca pobieranie podstron, więc wynik byłby niemiarodajny. "
+                              "Spróbuj ponownie za kilka minut.")
     domain = net.domain_key(url)
     name = brand.name_of(site.home, domain)
     kinds = ", ".join(dict.fromkeys(LABELS[p.kind].lower() for p in site.pages))
@@ -36,7 +41,7 @@ def run(url: str, picks: list[dict] | None = None, progress: Progress = lambda p
         verdicts = _code_verdicts(site)
         verdicts["llms_txt", None] = _llms_txt(llms.result())
         progress(45, "Pytam Gemini, ChatGPT i Perplexity, czy znają firmę…")
-        failed = []
+        failed = ["część podstron"] if site.unread and len(site.pages) < 4 else []
         ratings = _or_none(rated, "ocena treści", failed) or {}
         progress(65, "Oceniam treść, wiarygodność i klastry tematyczne…")
         about, recommended = profile.result()

@@ -1,6 +1,6 @@
 # Skąd bierze się wynik
 
-Wersja punktacji: `2026-12.1`. Wyników nie da się porównać z audytami sprzed tej wersji.
+Wersja punktacji: `2026-12.2`. Wyników nie da się porównać z audytami sprzed tej wersji.
 
 ## Obliczenie
 

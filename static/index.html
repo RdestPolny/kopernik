@@ -1223,7 +1223,7 @@ function renderOverview(r) {
       ${priorities.length ? `
         <div class="overview-right">
           <div class="overview-prio-head">Największe problemy</div>
-          <div class="overview-scope-note">Sprawdzamy próbkę podstron. „Brak” oznacza, że nie znaleźliśmy czegoś na nich, a nie w całym serwisie.</div>
+          <div class="overview-scope-note">Sprawdzamy próbkę podstron. „Brak” oznacza, że nie znaleźliśmy czegoś na nich, a nie w całym serwisie.${r.partial ? ' Części danych nie udało się pobrać, więc wynik jest przybliżony.' : ''}</div>
           <ol class="overview-prio-list">
             ${priorities.map(p => `
               <li class="overview-prio-item">

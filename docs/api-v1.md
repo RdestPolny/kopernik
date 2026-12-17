@@ -151,7 +151,7 @@ The summary contains `scores`, `overview`, `synthesis`, `domain_technical`, `top
 `technical`, `performance`, `onpage`, `eeat`, `topical` and `ai_aeo`; a category that
 could not be checked is `null`.
 
-Scoring version `2026-12.1` replaced `patents` with `topical` and removed `dashboard`
+Scoring version `2026-12.2` replaced `patents` with `topical` and removed `dashboard`
 and `ai_snippet_preview`. Scores are not comparable with earlier versions.
 
 Findings and pages are paginated. `page_size` is limited to 100.

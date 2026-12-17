@@ -5,12 +5,14 @@ a oceniamy najwyżej MAX_PAGES podstron. Dobór jest deterministyczny, więc pon
 tej samej strony ocenia te same adresy.
 """
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
+from threading import Lock
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 
 from . import net
-from .config import MAX_FETCHES, MAX_PAGES, MAX_RENDERS
+from .config import MAX_FETCHES, MAX_PAGES, MAX_RENDERS, log
 from .page import Page, parse
 
 MAX_SITEMAPS, MAX_URLS = 14, 6000
@@ -76,6 +78,7 @@ class Site:
     sitemaps: list[str] = field(default_factory=list)
     source: str = "nawigacja"
     truncated: bool = False
+    unread: int = 0    # podstrony, których serwer nie oddał mimo ponowienia
 
     def urls(self, kind: str) -> list[Found]:
         return [f for f in self.found if f.kind == kind]
@@ -248,14 +251,36 @@ def _is_shop(home: Page) -> bool:
     return any(re.search(r"/(?:koszyk|cart|basket|checkout|zamowienie)\b", link.url, re.I) for link in home.links)
 
 
+RETRY_PAUSE = 2.0
+
+
 class _Loader:
     """Pobiera podstrony, pilnując wspólnego limitu płatnych renderowań."""
 
     def __init__(self, site: Site):
-        self.site, self.renders = site, MAX_RENDERS - int(site.home.rendered)
+        self.site, self.renders, self.retries, self.lock = site, MAX_RENDERS - int(site.home.rendered), 6, Lock()
+
+    def _fetch(self, url: str) -> net.Response:
+        """Zapory często odrzucają serię zapytań. Ponawiamy pojedynczo i po przerwie, na końcu przez Firecrawl."""
+        res = net.fetch(url)
+        if not (res.error or res.status in (403, 408, 429) or res.status >= 500):
+            return res
+        with self.lock:
+            log.warning("Podstrona %s: %s %s", url, res.status, res.error)
+            if self.retries > 0:
+                self.retries -= 1
+                time.sleep(RETRY_PAUSE)
+                res = net.fetch(url)
+            if not res.ok and self.renders > 0:
+                self.renders -= 1
+                html = net.render(url)
+                if html:
+                    return net.Response(url, 200, html, {}, 0)
+            self.site.unread += not res.ok
+        return res
 
     def __call__(self, item: Found) -> Page | None:
-        res = net.fetch(item.url)
+        res = self._fetch(item.url)
         if not res.ok or "html" not in res.headers.get("content-type", "html") \
                 or net.registrable(res.url) != net.registrable(self.site.base) \
                 or SKIP.search(ascii_path(urlsplit(res.url).path)):
@@ -284,7 +309,7 @@ def pick(site: Site, picks: list[dict] | None = None) -> None:
     if picks:
         items = [Found(clean(p["url"]), p["page_type"] if p.get("page_type") in LABELS else classify(p["url"]))
                  for p in picks[:MAX_PAGES - 1]]
-        with ThreadPoolExecutor(6) as pool:
+        with ThreadPoolExecutor(4) as pool:
             for item, page in zip(items, list(pool.map(load, items))):
                 if page:
                     _add(site, page, item.kind if item.kind in LABELS else page.content_kind() or "service")
@@ -306,7 +331,7 @@ def pick(site: Site, picks: list[dict] | None = None) -> None:
                 batch.append((guess, item))
         if not batch:
             break
-        with ThreadPoolExecutor(8) as pool:
+        with ThreadPoolExecutor(4) as pool:
             loaded = list(pool.map(load, [item for _, item in batch]))
         for (guess, item), page in zip(batch, loaded):
             if not page:

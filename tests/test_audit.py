@@ -156,3 +156,33 @@ def test_price_and_reviews_in_plain_divs_reach_the_model():
 def test_links_in_answers_become_plain_text():
     text = "1. **Firma**: audyty. ([firma.pl](https://firma.pl/?utm_source=openai)) Zobacz [cennik](https://firma.pl/cennik)."
     assert brand.without_links(text) == "1. **Firma**: audyty. Zobacz cennik."
+
+
+def _blocked(monkeypatch, refuse):
+    """refuse(url, który_raz) decyduje, czy serwer odrzuca podstronę."""
+    seen, real = {}, fakes.fetch
+
+    def fetch(url, **kw):
+        res = real(url, **kw)
+        if res.ok and "html" in res.text[:200].lower() and url.rstrip("/") != "https://firma.pl":
+            seen[url] = seen.get(url, 0) + 1
+            if refuse(url, seen[url]):
+                return Response(url, 429)
+        return res
+    monkeypatch.setattr(net, "fetch", fetch)
+    monkeypatch.setattr(net, "render", lambda url: "")
+    monkeypatch.setattr(sample, "RETRY_PAUSE", 0)
+
+
+def test_refused_pages_are_retried(monkeypatch):
+    _blocked(monkeypatch, lambda url, nth: nth == 1)
+    site = sample.discover("https://firma.pl")
+    sample.pick(site)
+    assert len(site.pages) >= 5 and not site.unread
+
+
+def test_homepage_alone_never_gets_a_score(monkeypatch):
+    """Strona z setkami podstron nie może dostać 95 za samą stronę główną."""
+    _blocked(monkeypatch, lambda url, nth: True)
+    with pytest.raises(net.TargetError, match="odrzuca pobieranie"):
+        pipeline.run("https://firma.pl")
