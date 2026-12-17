@@ -2,6 +2,10 @@
 
 Samodzielna wersja pod /llms-audit/. Nie nadpisuje starej bazy, raportów, skryptów ani API. Zastępuje publiczny formularz. Stary klient /audit/start i /audit/result, integracja Senuto, PageSpeed, analiza patentów, fan-out i powiadomienia dla handlowców pozostają poza tym wydaniem. Stare linki do raportów wymagają zachowania archiwum.
 
+## Test online
+
+[Otwórz audyt testowy](https://kopernik-v3-preview-32715656088.europe-west1.run.app/llms-audit/). W usłudze kopernik-v3-preview zmienna DEMO_CODES=1 udostępnia kod na ekranie. Formularz używa przykładowego adresu, bez wysyłki i zapisu leada. Raporty testowe są dostępne dla każdego, kto zna adres aplikacji. Nie używaj tej konfiguracji do zbierania kontaktów. Wysyłka produkcyjna wymaga działających danych SMTP i osobnej usługi z wyłączonym DEMO_CODES.
+
 ## Podgląd na swoim komputerze
 
 Wymagany Python 3.12 lub 3.13. W katalogu aplikacji uruchom

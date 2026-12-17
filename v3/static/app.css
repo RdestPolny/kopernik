@@ -544,3 +544,5 @@ summary span {
  #full h2 {break-after:avoid}
  #full details:not(.urls)+h2 {break-before:page}
 }
+
+.consent[hidden]{display:none}

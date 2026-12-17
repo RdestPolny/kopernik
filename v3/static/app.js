@@ -61,6 +61,16 @@ $("search").onsubmit = async (e) => {
     $("brand").textContent = "Czy modele wskazują " + r.host + "?";
     $("answers").textContent =
       "Pytamy o markę „" + r.brand + "” bez podawania adresu strony…";
+    if (r.demo) {
+      $("email").value="test-"+crypto.randomUUID().slice(0,12)+"@example.org";
+      $("email").readOnly=true;
+      $("lead").querySelector(".consent").hidden=true;
+      $("lead").querySelector('label[for=email]').textContent="Adres testowy";
+      $("lead").querySelector('label[for=code]').textContent="Kod testowy";
+      $("reset").textContent="Wygeneruj nowy kod";
+      $("submit").textContent="Pokaż kod testowy";
+      $("message").textContent="Tryb testowy. Kod pojawi się tutaj. Nie wysyłamy e-maili i nie zapisujemy zgłoszeń.";
+    }
     if (r.local) {
       $("submit").textContent = "Otwórz pełny raport";
       $("message").textContent =
@@ -104,9 +114,9 @@ $("reset").onclick = () => {
   $("verify").hidden = true;
   $("code").required = false;
   $("code").value = "";
-  $("email").readOnly = false;
+  $("email").readOnly = report.demo;
   $("contact").disabled = false;
-  $("submit").textContent = "Wyślij kod dostępu";
+  $("submit").textContent = report.demo?"Pokaż kod testowy":"Wyślij kod dostępu";
   $("message").textContent = "";
 };
 $("lead").onsubmit = async (e) => {
@@ -124,7 +134,8 @@ $("lead").onsubmit = async (e) => {
       $("code").required = true;
       $("email").readOnly = true;
       $("contact").disabled = true;
-      $("message").textContent = "Wpisz kod z wiadomości. Masz 10 minut.";
+      $("message").textContent = data.testCode ? "Wpisz kod testowy "+data.testCode+" w polu powyżej." : "Wpisz kod z wiadomości. Masz 10 minut.";
+      $("code").focus();
       $("submit").textContent = "Otwórz raport";
       $("code").focus();
       return;

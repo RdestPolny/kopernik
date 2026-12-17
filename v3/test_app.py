@@ -135,3 +135,27 @@ def test_funnel(monkeypatch):
     assert post("unlock", **lead, code=codes[0]).status_code == 403
     key = "lead-" + r["id"] + "-" + main.digest(lead["email"])
     assert main.atomic(lambda c: c.get(key))["contact"] is True
+
+
+def test_demo(monkeypatch):
+    monkeypatch.setattr(Client, "get", fake)
+    monkeypatch.setattr(main, "demo", True)
+    monkeypatch.setattr(main, "local", False)
+    monkeypatch.setattr(main, "send", lambda *args: pytest.fail("unexpected SMTP"))
+    client = TestClient(main.root)
+    r = client.post("/llms-audit/audit", json={"url": "example.com"}).json()
+    assert r["demo"]
+    url = "/llms-audit/unlock"
+    body = dict(email="tester@example.org", id=r["id"])
+    assert (
+        client.post(url, json=dict(body, email="test@example.com")).status_code == 422
+    )
+    code = client.post(url, json=body).json()["testCode"]
+    assert client.post(url, json=dict(body, code=code)).json()["pages"]
+    assert client.post(url, json=dict(body, code=code)).status_code == 403
+    assert (
+        main.atomic(
+            lambda c: c.get("lead-" + body["id"] + "-" + main.digest(body["email"]))
+        )
+        is None
+    )

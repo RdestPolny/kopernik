@@ -11,6 +11,9 @@ from scoring import inspect, summarize, WEIGHTS
 from models import measure, providers, question
 
 local = os.getenv("LOCAL_PREVIEW") == "1"
+demo = (
+    os.getenv("K_SERVICE") == "kopernik-v3-preview" and os.getenv("DEMO_CODES") == "1"
+)
 budget = int(os.getenv("AI_DAILY_LIMIT", "20"))
 if os.getenv("K_SERVICE") and (local or not (dsn or project)):
     raise RuntimeError(
@@ -105,6 +108,7 @@ def preview(r):
         ],
         partial=any("https://" in x for x in r["notes"]),
         local=local,
+        demo=demo,
     )
 
 
@@ -204,6 +208,8 @@ def digest(code):
 
 @root.post(base + "/unlock")
 def unlock(body: Lead, request: Request):
+    if demo and not body.email.endswith("@example.org"):
+        raise HTTPException(422, "W podglądzie używamy wyłącznie adresów testowych.")
     key = body.id + "-" + digest(body.email)
     code = f"{secrets.randbelow(1000000):06d}"
 
@@ -231,17 +237,18 @@ def unlock(body: Lead, request: Request):
                 c.set("code-" + key, row, row["end"] - c.now)
                 return None
             contact = row["contact"]
-        c.set(
-            "lead-" + key,
-            dict(
-                report=body.id,
-                host=r["host"],
-                email=body.email,
-                created=c.now,
-                contact=contact,
-            ),
-            90 * 86400,
-        )
+        if not demo:
+            c.set(
+                "lead-" + key,
+                dict(
+                    report=body.id,
+                    host=r["host"],
+                    email=body.email,
+                    created=c.now,
+                    contact=contact,
+                ),
+                90 * 86400,
+            )
         c.delete("code-" + key)
         return dict(**r, ai=ai)
 
@@ -250,6 +257,8 @@ def unlock(body: Lead, request: Request):
         return result
     if not result:
         raise HTTPException(403, "Kod nieprawidłowy lub wygasł. Poproś o nowy kod.")
+    if demo:
+        return dict(sent=True, testCode=code)
     try:
         send(body.email, code, result)
     except (OSError, KeyError, ValueError):
