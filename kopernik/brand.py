@@ -46,6 +46,7 @@ def knowledge(name: str, domain: str) -> dict[str, dict]:
     out = _ask({"gemini": lambda: llm.gemini(prompt, max_tokens=1500), "chatgpt": lambda: llm.chatgpt(prompt),
                 "perplexity": lambda: llm.perplexity(prompt)})
     for key, row in out.items():
+        row["text"] = without_links(row.get("text") or "")
         row |= {"question": prompt.split(" Napisz w")[0], "source": "web_search" if key == "perplexity" else "training_data"}
     return out
 
@@ -55,7 +56,7 @@ def recommendations(question: str, name: str, domain: str) -> dict[str, dict]:
     out = _ask({"gemini": lambda: llm.gemini(prompt, search=True, max_tokens=2500),
                 "chatgpt": lambda: llm.chatgpt(prompt, search=True), "perplexity": lambda: llm.perplexity(prompt)})
     for row in out.values():
-        row |= {"question": question, "source": "web_search"}
+        row |= {"question": question, "source": "web_search", "text": without_links(row.get("text") or "")}
         if row["available"]:
             row["mentioned"] = mentions(row["text"], name, domain)
             row["cited"] = any(registrable(c) == registrable("https://" + domain) for c in row["citations"])
@@ -66,11 +67,21 @@ def _plain(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "", text.lower().translate(str.maketrans("ąćęłńóśźż", "acelnoszz")))
 
 
+def without_links(text: str) -> str:
+    """Źródła pokazujemy osobno, więc z treści znikają przypisy, a ze zwykłych linków zostaje sam tekst."""
+    text = re.sub(r"\s*\((?:\[[^\]]*\]\(https?://[^)\s]+\)[,;\s]*)+\)", "", text)
+    return re.sub(r"\[([^\]]*)\]\(https?://[^)\s]+\)", r"\1", text)
+
+
 def mentions(text: str, name: str, domain: str) -> bool:
     """Nazwa jako osobne słowa albo domena. Sam rdzeń domeny bywa zwykłym słowem („strategiczni”)."""
     if domain.lower() in text.lower():
         return True
     words = re.sub(r"\b(?:sp\.? z o\.?\s?o\.?|s\.?a\.?|sp\.? ?k\.?|ltd|gmbh)(?=\W|$)", "", name, flags=re.I).strip(" .,")
+    label = domain.split(".")[0]
+    # „Sklep elektroniczny Botland” to opis z marką w środku, a modele piszą samo „Botland”.
+    if any(w.islower() and len(w) > 3 for w in words.split()):
+        words = next((w for w in words.split() if _plain(w) == _plain(label)), words)
     return len(_plain(words)) >= 3 and bool(re.search(rf"(?<!\w){re.escape(words)}(?!\w)", text, 0 if len(words.split()) == 1 else re.I))
 
 

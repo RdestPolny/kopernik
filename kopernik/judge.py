@@ -205,7 +205,7 @@ Zwróć po polsku:
 - brand_gaps: do 3 rzeczy, których modele nie wiedzą lub mylą, a powinny wiedzieć.
 - brand_recommendation: jedno zdanie, co zrobić, żeby modele lepiej znały firmę.
 
-Nie używaj słów: kompleksowy, kluczowy, ekosystem, potencjał. Nie wymyślaj faktów spoza danych."""
+O firmie pisz w liczbie pojedynczej („firma ma”), także gdy jej nazwa brzmi jak liczba mnoga. Nie używaj słów: kompleksowy, kluczowy, ekosystem, potencjał. Nie wymyślaj faktów spoza danych."""
     schema = _obj(headline=STR, summary=STR,
                   priorities=_arr(_obj(id=STR, title=STR, rationale=STR, outcome=STR)),
                   verdicts=_arr(_obj(model=STR, status={"type": "string", "enum": ["known", "partial", "wrong", "unknown"]}, reason=STR)),

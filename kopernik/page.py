@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup
 from .net import Response, registrable
 
 ARTICLE_TYPES = {"article", "blogposting", "newsarticle", "techarticle", "report"}
+TEXT_TAGS = ["h1", "h2", "h3", "h4", "p", "li", "td", "th", "blockquote", "dt", "dd"]
 NAV_TAGS = ["nav", "header", "footer", "aside"]
 
 
@@ -177,8 +178,11 @@ def parse(res: Response, kind: str, raw_words: int | None = None, rendered: bool
     page.dates = sorted({d for d in dates if re.match(r"\d{4}-\d{2}-\d{2}$", d)})
 
     blocks = []
-    for tag in main.find_all(["h1", "h2", "h3", "h4", "p", "li", "td", "th", "blockquote", "dt", "dd"]):
+    for tag in main.find_all(TEXT_TAGS + ["div"]):
         if tag.find_parent(["li", "td", "blockquote"]) or outside(tag):
+            continue
+        # Ceny i opinie często siedzą w samym <div>. Bierzemy tylko te bez innych bloków w środku.
+        if tag.name == "div" and (tag.find(TEXT_TAGS + ["div"]) or tag.find_parent(TEXT_TAGS)):
             continue
         text = squash(tag.get_text(" "))
         if not text:
@@ -188,12 +192,26 @@ def parse(res: Response, kind: str, raw_words: int | None = None, rendered: bool
             page.long_paragraphs += len(text.split()) > 110
         prefix = "#" * int(tag.name[1]) + " " if re.match("h[1-4]$", tag.name) else "- " if tag.name == "li" else ""
         blocks.append(prefix + text)
+    price = _price(page) or meta(property="product:price:amount")
+    if price:
+        blocks.insert(0, f"Cena: {price}")
     structured, plain = "\n".join(dict.fromkeys(blocks)), squash(main.get_text(" "))
     # Strony budowane z samych <div> nie mają akapitów; wtedy bierzemy surowy tekst.
     page.text = structured if len(structured) > 0.4 * len(plain) else plain
     page.lists = sum(1 for t in main.find_all(["ul", "ol"]) if len(t.find_all("li")) >= 3 and not outside(t))
     page.tables = len(main.find_all("table"))
     return page
+
+
+def _price(page: Page) -> str:
+    """Cena z danych strukturalnych, gdy strona opisuje jeden produkt."""
+    if len(page.nodes({"product", "productgroup"})) != 1:
+        return ""
+    for node in page.nodes({"offer", "aggregateoffer"}):
+        value = squash(node.get("price") or node.get("lowPrice"))
+        if re.search("[1-9]", value):
+            return f"{value} {squash(node.get('priceCurrency'))}".strip()
+    return ""
 
 
 def _read_links(page: Page, body, main) -> None:

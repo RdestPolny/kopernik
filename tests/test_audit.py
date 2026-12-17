@@ -136,3 +136,23 @@ def test_nine_model_calls_per_audit(monkeypatch):
                                      ("https://u:p@a.pl", ""), ("", "")])
 def test_normalize(raw, out):
     assert net.normalize(raw) == out
+
+
+def test_brand_inside_descriptive_name():
+    name = "Sklep elektroniczny Botland"
+    assert brand.mentions("- **Botland**: szeroka oferta", name, "botland.com.pl")
+    assert not brand.mentions("- **Kamami**: sklep elektroniczny", name, "botland.com.pl")
+
+
+def test_price_and_reviews_in_plain_divs_reach_the_model():
+    html = """<html><body><main><h1>Moduł</h1><p>Opis modułu z parametrami.</p>
+      <div class="box"><div><span>3 999,00 zł</span></div><div>Polecam, działa od roku. Jan</div></div></main>
+      <script type="application/ld+json">{"@type": "Product", "name": "Moduł",
+      "offers": {"@type": "Offer", "price": "3999.00", "priceCurrency": "PLN"}}</script></body></html>"""
+    text = page(html, "product").text
+    assert "Cena: 3999.00 PLN" in text and "3 999,00 zł" in text and text.count("Polecam, działa od roku") == 1
+
+
+def test_links_in_answers_become_plain_text():
+    text = "1. **Firma**: audyty. ([firma.pl](https://firma.pl/?utm_source=openai)) Zobacz [cennik](https://firma.pl/cennik)."
+    assert brand.without_links(text) == "1. **Firma**: audyty. Zobacz cennik."
