@@ -1,0 +1,5 @@
+*
+!requirements.lock
+!static
+!static/**
+!*.py

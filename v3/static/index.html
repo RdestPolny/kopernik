@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="pl">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Audyt widoczności w AI | Strategiczni</title>
+  <link rel="stylesheet" href="static/app.css" />
+  <script src="static/app.js" defer></script>
+  <header>
+    <div class="wrap row">
+      <a href="./"
+        ><img
+          src="static/logo.png"
+          width="158"
+          alt="Strategiczni.pl – AI/LLM Ready" /></a
+      ><span class="mono">Kopernik &nbsp; / &nbsp; Audyt AI</span>
+    </div>
+  </header>
+  <main>
+    <section id="landing">
+      <div class="blue">
+        <div class="wrap intro">
+          <div>
+            <div class="mono">Bezpłatny audyt domeny</div>
+            <h1>Czy AI zna<br />Twoją <em>firmę?</em></h1>
+            <p>
+              Sprawdź, co o Twojej marce mówią modele AI i co warto poprawić na
+              stronie, żeby łatwiej było znaleźć i zrozumieć ofertę.
+            </p>
+            <form id="search">
+              <label for="url">Adres strony</label>
+              <div class="entry">
+                <input
+                  id="url"
+                  autocomplete="url"
+                  inputmode="url"
+                  required
+                  maxlength="400"
+                  placeholder="twojafirma.pl"
+                /><button>Sprawdź stronę &nbsp; ↗</button>
+              </div>
+            </form>
+            <div id="status" role="status">
+              Wynik i do trzech wskazówek zobaczysz bez podawania e-maila.
+            </div>
+          </div>
+          <svg viewBox="0 0 480 450" aria-hidden="true">
+            <defs>
+              <pattern
+                id="dots"
+                width="18"
+                height="18"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle cx="2" cy="2" r="1" fill="#abc5e2" opacity=".22" />
+              </pattern>
+            </defs>
+            <circle cx="240" cy="225" r="211" fill="url(#dots)" />
+            <g fill="none" stroke="#88a8ce" stroke-width="1">
+              <circle cx="240" cy="225" r="190" opacity=".5" />
+              <circle cx="240" cy="225" r="134" stroke-dasharray="2 6" />
+              <ellipse
+                cx="240"
+                cy="225"
+                rx="227"
+                ry="78"
+                transform="rotate(-32 240 225)"
+              />
+              <path
+                d="M240 16v418 M34 225h412"
+                stroke-dasharray="3 7"
+                opacity=".6"
+              />
+              <circle
+                cx="240"
+                cy="225"
+                r="81"
+                fill="#203654"
+                stroke="#edd971"
+                stroke-width="2"
+              />
+              <path
+                d="M178 225h124M187 196h106M187 254h106M240 163v124"
+                stroke="#edd971"
+              />
+              <circle cx="240" cy="225" r="62" stroke="#edd971" />
+              <ellipse cx="240" cy="225" rx="29" ry="62" stroke="#edd971" />
+            </g>
+            <g fill="#edd971">
+              <circle cx="117" cy="81" r="6" />
+              <circle cx="403" cy="129" r="7" />
+              <circle cx="227" cy="359" r="6" />
+            </g>
+            <g fill="white" font-size="16">
+              <text x="135" y="86">Gemini</text>
+              <text x="319" y="118">ChatGPT</text>
+              <text x="246" y="365">Perplexity</text>
+            </g>
+            <g id="orbit">
+              <circle cx="50" cy="225" r="5" fill="#85e0f2" />
+              <circle cx="430" cy="225" r="3" fill="white" />
+            </g>
+          </svg>
+        </div>
+      </div>
+      <div class="wrap trio explain">
+        <div>
+          <small>01 &nbsp; / &nbsp; PRÓBKA</small>
+          <h3>Do 8 różnych stron</h3>
+          <p>
+            Szukamy m.in. usług, produktów, artykułów i informacji o firmie.
+            Każdy typ oceniamy osobno.
+          </p>
+        </div>
+        <div>
+          <small>02 &nbsp; / &nbsp; WYNIK</small>
+          <h3>Ocena od 0 do 100</h3>
+          <p>
+            Pokazujemy, co roboty mogą odczytać z witryny i gdzie brakuje
+            informacji ważnych dla klienta.
+          </p>
+        </div>
+        <div>
+          <small>03 &nbsp; / &nbsp; MARKA</small>
+          <h3>Pytanie do modeli AI</h3>
+          <p>
+            Podajemy nazwę firmy. Sprawdzamy, czy w odpowiedzi model sam wskaże
+            Twoją domenę.
+          </p>
+        </div>
+      </div>
+    </section>
+    <section id="results" hidden>
+      <div class="blue"><div class="wrap summary" id="summary"></div></div>
+      <div class="wrap report">
+        <section>
+          <div class="row">
+            <h2>Od czego zacząć?</h2>
+            <a href="./">Nowy audyt ↗</a>
+          </div>
+          <div id="issues"></div>
+        </section>
+        <section>
+          <h2 id="brand"></h2>
+          <div id="answers" aria-live="polite"></div>
+        </section>
+        <section id="gate">
+          <div>
+            <div class="mono">Pełny raport</div>
+            <h2>Sprawdź każdą podstronę</h2>
+            <p>
+              Zobacz wyniki wszystkich kontroli, przykłady z kodu strony i grupy
+              powiązanych tematów. Zapisz raport do PDF lub pobierz dane.
+            </p>
+          </div>
+          <form id="lead">
+            <label for="email">Twój adres e-mail</label
+            ><input
+              id="email"
+              type="email"
+              autocomplete="email"
+              placeholder="imie@firma.pl"
+              required
+            />
+            <label class="consent"
+              ><input type="checkbox" id="contact" />Chcę, żeby Strategiczni
+              skontaktowali się ze mną w sprawie audytu (opcjonalnie).</label
+            >
+            <div id="verify" hidden>
+              <label for="code">Kod z e-maila</label
+              ><input
+                id="code"
+                autocomplete="one-time-code"
+                inputmode="numeric"
+                maxlength="6"
+                pattern="[0-9]{6}"
+              /><button type="button" class="link" id="reset">
+                Zmień e-mail lub wyślij ponownie
+              </button>
+            </div>
+            <button id="submit">Wyślij kod dostępu</button>
+            <p id="message" role="status"></p>
+            <a
+              href="https://strategiczni.pl/polityka-prywatnosci"
+              target="_blank"
+              rel="noopener"
+              >Polityka prywatności</a
+            >
+          </form>
+        </section>
+        <section id="full" hidden></section>
+        <details class="method">
+          <summary>Jak liczymy wynik?</summary>
+          <p>
+            Każda podstrona ma taki sam udział w ocenie. W każdej grupie liczymy
+            procent zdobytych punktów, zaokrąglamy i uśredniamy po stronach.
+            Wagi grup to dostęp 30%, treść 25%, wiarygodność 20% i dopasowanie
+            do funkcji strony 25%. Najpierw pokazujemy blokady robotów i indeksowania. Dalsza kolejność zaleceń wynika z liczby utraconych
+            punktów.
+          </p>
+          <p>
+            Badamy publiczny HTML bez wykonywania JavaScript. Sprawdzamy wybrane
+            sygnały E-E-A-T, takie jak podpis autora, kontakt i dane firmy. Nie
+            potwierdzamy prawdziwości deklaracji ani faktycznego indeksowania.
+            Klasyfikacja stron jest automatyczna. Odpowiedzi AI i tematy z
+            adresów URL nie wpływają na ocenę. Wynik nie przewiduje pozycji ani
+            cytowań.
+          </p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap row">
+    <a href="https://strategiczni.pl/">Strategiczni.pl ↗</a
+    ><span>Audyt AI / Kopernik</span>
+  </footer>
+</html>

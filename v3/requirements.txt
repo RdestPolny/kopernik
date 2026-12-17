@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+pycurl
+certifi
+beautifulsoup4
+lxml
+protego
+email-validator
+httpx
+defusedxml
+dnspython
+psycopg[binary]
+google-cloud-firestore
